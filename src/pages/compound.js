@@ -1,5 +1,6 @@
 import '@fontsource-variable/figtree/wght.css';
 import '../styles/main.css';
+import '../ui/menu.js';
 import { h, clear, fillCurrencySelect } from '../lib/dom.js';
 import { FREQUENCIES, DEFAULTS, projectGrowth, normalizeInputs } from '../lib/compound.js';
 import { CURRENCIES, currencyForLocale, currencySymbol, formatMoney } from '../lib/currency.js';

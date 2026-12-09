@@ -252,3 +252,44 @@ tfoot td{font-weight:700;color:var(--ink);border-top:2px solid var(--ink);border
 /* spacing for the mortgage offset and home build pages */
 .card .field-grid + h3{margin-top:28px}
 .card .table-scroll + p{margin-top:18px}
+
+/* Calculators menu */
+.topnav{align-items:center}
+.menu{position:relative}
+.menu > summary{list-style:none;cursor:pointer;padding:8px 12px;border-radius:8px;color:var(--text);font-weight:600;font-size:.92rem;display:flex;align-items:center;gap:6px;user-select:none}
+.menu > summary::-webkit-details-marker{display:none}
+.menu > summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+.menu[open] > summary::after{transform:rotate(-135deg) translateY(-2px)}
+.menu > summary:hover,.menu[open] > summary{background:var(--paper)}
+.menu > summary.current{background:var(--blue-tint);color:var(--blue-dark)}
+.menu-panel{position:absolute;right:0;top:calc(100% + 8px);z-index:20;width:min(720px,92vw);background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 12px 32px rgba(16,36,62,.16);padding:18px 20px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px 22px}
+.menu-h{margin:0 0 4px;font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.menu-panel ul{list-style:none;margin:0;padding:0}
+.menu-panel li a{display:block;padding:7px 8px;margin:0 -8px;border-radius:6px;color:var(--text);text-decoration:none;font-weight:600;font-size:.92rem}
+.menu-panel li a:hover{background:var(--paper)}
+.menu-panel li a[aria-current=page]{background:var(--blue-tint);color:var(--blue-dark)}
+.menu-all{grid-column:1/-1;margin:6px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:.92rem}
+@media (max-width:760px){
+  .menu{width:100%}
+  .menu-panel{position:static;width:auto;margin-top:8px;grid-template-columns:1fr;box-shadow:none}
+  .topnav{width:100%}
+}
+@media (pointer:coarse){.menu > summary{min-height:44px}.menu-panel li a{padding:12px 8px}}
+
+/* Home page */
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 6px}
+.btn{text-decoration:none;display:inline-block}
+.calc-group{margin:0 0 26px}
+.calc-group h3{margin:0 0 2px}
+.calc-group > p{margin:0 0 12px;color:var(--muted)}
+.calc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+.calc-card{display:block;text-decoration:none;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;transition:border-color .15s,box-shadow .15s}
+.calc-card:hover{border-color:var(--blue);box-shadow:0 4px 14px rgba(16,36,62,.1)}
+.calc-name{display:block;font-weight:800;color:var(--ink);font-size:1.05rem;margin-bottom:4px}
+.calc-sum{display:block;color:var(--muted);font-size:.93rem}
+.method-links{display:flex;flex-wrap:wrap;gap:6px 18px;padding:0;margin:0 0 6px;list-style:none}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 24px}
+.why h3{margin:0 0 4px;font-size:1rem}
+.why p{margin:0;color:var(--muted)}
+.prose .method-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:2px 28px;padding:0;margin:0 0 6px;max-width:none}
+.prose .method-links li{margin:0}

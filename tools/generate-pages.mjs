@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { RULES, RULES_BY_PRESET, SITE, EXAMPLE_NOTE } from '../src/content/rules.js';
+import { CALCULATORS, CATEGORIES } from '../src/content/calculators.js';
 import { splitAmount, horizonFactor } from '../src/lib/budget.js';
 import { projectGrowth } from '../src/lib/compound.js';
 import { requiredDeposit } from '../src/lib/goal.js';
@@ -22,15 +23,42 @@ export const EXAMPLE_MONTHLY = 4000;
 
 const FOOTER_LINKS = () => `<nav class="foot-links" aria-label="More">
   <a href="/how-it-works/">How the figures are worked out</a>
-  <a href="/mortgage-offset-calculator/">Mortgage offset calculator</a>
-  <a href="/home-build-cost-calculator/">Home build cost calculator</a>
-  <a href="/loan-repayment-calculator/">Loan repayment calculator</a>
-  <a href="/rent-vs-buy-calculator/">Rent vs buy calculator</a>
+${CALCULATORS.map((c) => `  <a href="${c.path}">${esc(c.name)} calculator</a>`).join('\n')}
 ${RULES.map((r) => `  <a href="/${r.slug}/">${esc(r.preset.name)} calculator</a>`).join('\n')}
 </nav>`;
 const DISCLAIMER = 'A Budget Calculator is a planning tool, not financial advice. Figures are estimates based on what you enter. Nothing you type leaves your device.';
 const footer = () => `<footer class="site-footer"><div class="wrap">${FOOTER_LINKS()}\n${DISCLAIMER}</div></footer>`;
 const FOOTER_RE = /<footer class="site-footer"><div class="wrap">[\s\S]*?<\/div><\/footer>/;
+
+
+/* ---------- header and Calculators menu ---------- */
+
+const HEADER_RE = /<header class="site-header">[\s\S]*?<\/header>/;
+const BUDGET_PATH = '/personal-budget-calculator/';
+
+function header(current) {
+  const onCalc = current !== '/' && current !== '/how-it-works/';
+  const groups = CATEGORIES.map((cat) => {
+    const items = CALCULATORS.filter((c) => c.category === cat.id)
+      .map((c) => `<li><a href="${c.path}"${c.path === current ? ' aria-current="page"' : ''}>${esc(c.name)}</a></li>`).join('');
+    return `<div><p class="menu-h">${esc(cat.name)}</p><ul>${items}</ul></div>`;
+  }).join('');
+  return `<header class="site-header"><div class="wrap">
+  <a class="brand" href="/"><img src="/logo.svg" alt="" width="36" height="36">A Budget Calculator</a>
+  <nav class="topnav" aria-label="Main">
+    <details class="menu" id="calc-menu">
+      <summary class="menu-btn${onCalc ? ' current' : ''}">Calculators</summary>
+      <div class="menu-panel">${groups}<p class="menu-all"><a href="/#calculators">See all calculators</a></p></div>
+    </details>
+    <a href="/how-it-works/"${current === '/how-it-works/' ? ' aria-current="page"' : ''}>How it works</a>
+  </nav>
+</div></header>`;
+}
+
+const withHeader = (html, current) => {
+  if (!HEADER_RE.test(html)) throw new Error('No header found');
+  return html.replace(HEADER_RE, () => header(current));
+};
 
 function replaceOnce(text, from, to, label) {
   const first = text.indexOf(from);
@@ -78,14 +106,13 @@ function ruleArticle(rule) {
 function rulePage(template, rule) {
   const url = `${SITE}/${rule.slug}/`;
   let out = template;
-  out = replaceOnce(out, '<title>A Budget Calculator: split your income into buckets</title>', `<title>${esc(rule.title)} | A Budget Calculator</title>`, 'title');
+  out = replaceOnce(out, '<title>Personal Budget Calculator: split your income into buckets | A Budget Calculator</title>', `<title>${esc(rule.title)} | A Budget Calculator</title>`, 'title');
   const metaDesc = '<meta name="description" content="Free budget calculator. Split your income into buckets by percentage, try presets like 50/30/20, pick your currency and download the result as a CSV.">';
   out = replaceOnce(out, metaDesc, `<meta name="description" content="${esc(rule.description)}">`, 'description');
-  out = replaceOnce(out, '<link rel="canonical" href="https://abudgetcalculator.com/">', `<link rel="canonical" href="${url}">`, 'canonical');
-  out = replaceOnce(out, '<meta property="og:title" content="A Budget Calculator: split your income into buckets">', `<meta property="og:title" content="${esc(rule.title)} | A Budget Calculator">`, 'og:title');
+  out = replaceOnce(out, '<link rel="canonical" href="https://abudgetcalculator.com/personal-budget-calculator/">', `<link rel="canonical" href="${url}">`, 'canonical');
+  out = replaceOnce(out, '<meta property="og:title" content="Personal Budget Calculator: split your income into buckets | A Budget Calculator">', `<meta property="og:title" content="${esc(rule.title)} | A Budget Calculator">`, 'og:title');
   out = replaceOnce(out, '<meta property="og:description" content="Free budget calculator. Split your income into buckets by percentage, try presets like 50/30/20, pick your currency and download the result as a CSV.">', `<meta property="og:description" content="${esc(rule.description)}">`, 'og:description');
-  out = replaceOnce(out, '<meta property="og:url" content="https://abudgetcalculator.com/">', `<meta property="og:url" content="${url}">`, 'og:url');
-  out = replaceOnce(out, '<a href="/" aria-current="page">Personal Budget</a>', '<a href="/" aria-current="page">Personal Budget</a>', 'nav');
+  out = replaceOnce(out, '<meta property="og:url" content="https://abudgetcalculator.com/personal-budget-calculator/">', `<meta property="og:url" content="${url}">`, 'og:url');
   out = replaceOnce(out, '<body>', `<body data-preset="${rule.presetId}">`, 'body');
   const hero = out.match(/<section class="hero">[\s\S]*?<\/section>/);
   if (!hero) throw new Error('Template changed: hero not found');
@@ -101,7 +128,7 @@ function rulePage(template, rule) {
 
 /* ---------- How it works ---------- */
 
-function shell({ title, description, path, body }) {
+function shell({ title, description, path, body, verify = false }) {
   const url = `${SITE}${path}`;
   return `<!doctype html>
 <html lang="en">
@@ -112,7 +139,7 @@ function shell({ title, description, path, body }) {
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${url}">
 <meta name="theme-color" content="#10243e">
-<meta property="og:type" content="website">
+${verify ? '<meta name="google-site-verification" content="sbACVo9TjzlVzUNEtxNzVL9J7TPhkrvdOmW64viE-KU">\n' : ''}<meta property="og:type" content="website">
 <meta property="og:site_name" content="A Budget Calculator">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
@@ -124,18 +151,7 @@ function shell({ title, description, path, body }) {
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-header"><div class="wrap">
-  <a class="brand" href="/"><img src="/logo.svg" alt="" width="36" height="36">A Budget Calculator</a>
-  <nav class="topnav" aria-label="Main">
-    <a href="/">Personal Budget</a>
-    <a href="/savings-goal/">Savings goal</a>
-    <a href="/compound-interest/">Compound interest</a>
-    <a href="/mortgage-offset-calculator/">Mortgage offset</a>
-    <a href="/home-build-cost-calculator/">Home build cost</a>
-    <a href="/loan-repayment-calculator/">Loan repayment</a>
-    <a href="/rent-vs-buy-calculator/">Rent vs buy</a>
-  </nav>
-</div></header>
+${header(path)}
 <main id="main"><div class="wrap">
 ${body}
 </div></main>
@@ -249,7 +265,7 @@ function howItWorks() {
 <section class="card prose" aria-labelledby="privacy-h">
   <h2 id="privacy-h">Where your data goes</h2>
   <p>Nothing you type is sent to a server. Your budget is kept in your browser's own storage on this device, and the CSV file is created on your device when you press download. Clearing your browser data removes it, so download a CSV if you want a copy to keep.</p>
-  <p><a class="tap" href="/">Back to the budget calculator</a></p>
+  <p><a class="tap" href="/personal-budget-calculator/">Back to the budget calculator</a></p>
 </section>`;
   return shell({
     title: 'How the figures are worked out | A Budget Calculator',
@@ -258,10 +274,71 @@ function howItWorks() {
     body,
   });
 }
+
+/* ---------- Home page ---------- */
+
+function homePage() {
+  const groups = CATEGORIES.map((cat) => {
+    const cards = CALCULATORS.filter((c) => c.category === cat.id)
+      .map((c) => `<a class="calc-card" href="${c.path}"><span class="calc-name">${esc(c.name)} calculator</span><span class="calc-sum">${esc(c.summary)}</span></a>`).join('\n      ');
+    return `<div class="calc-group">
+    <h3>${esc(cat.name)}</h3>
+    <p>${esc(cat.blurb)}</p>
+    <div class="calc-grid">
+      ${cards}
+    </div>
+  </div>`;
+  }).join('\n  ');
+  const methods = RULES.map((r) => `<li><a href="/${r.slug}/">${esc(r.preset.name)}: ${esc(r.preset.description)}</a></li>`).join('\n    ');
+  const body = `<section class="hero">
+  <h1>Free money calculators that show their working</h1>
+  <p class="lede">Plan a budget, set a savings goal, compare loans and work out what building a home really costs. Every calculator updates as you type, explains how it gets its numbers, and keeps what you enter on your own device.</p>
+  <div class="hero-actions">
+    <a class="btn" href="${BUDGET_PATH}">Start with the personal budget</a>
+    <a class="btn secondary" href="#calculators">Browse all calculators</a>
+  </div>
+</section>
+
+<section class="card" id="calculators" aria-labelledby="calc-h">
+  <h2 id="calc-h">Calculators</h2>
+  ${groups}
+</section>
+
+<section class="card prose" aria-labelledby="methods-h">
+  <h2 id="methods-h">Budgeting methods</h2>
+  <p>Not sure how to split your pay? Start from a well-known rule, then adjust the percentages to suit you.</p>
+  <ul class="method-links">
+    ${methods}
+  </ul>
+</section>
+
+<section class="card" aria-labelledby="why-h">
+  <h2 id="why-h">Why use A Budget Calculator</h2>
+  <div class="why">
+    <div><h3>Private by design</h3><p>No accounts, no sign-up and nothing is uploaded. What you type stays in your browser.</p></div>
+    <div><h3>No black boxes</h3><p>Each calculator says how it works out its figures and what it leaves out, so you can judge the result.</p></div>
+    <div><h3>Take it with you</h3><p>Download your budget as a CSV, or grab the Excel templates for the mortgage offset and home build calculators.</p></div>
+  </div>
+  <p><a class="tap" href="/how-it-works/">How every figure is worked out</a></p>
+</section>
+
+<section class="card prose" aria-labelledby="note-h">
+  <h2 id="note-h">A note on the figures</h2>
+  <p>These are planning tools, not financial advice. Results are estimates based on what you enter and on simple assumptions, such as one fixed interest rate. For decisions about borrowing, investing or tax, talk to a qualified adviser.</p>
+</section>`;
+  return shell({
+    title: 'A Budget Calculator: free calculators for budgeting, saving and loans',
+    description: 'Free calculators for budgeting, saving, loans and building a home. Split your income into buckets, set a savings goal, compare loans and see the real cost of a build. No accounts.',
+    path: '/',
+    body,
+    verify: true,
+  });
+}
+
 /* ---------- sitemap ---------- */
 
 function sitemap() {
-  const paths = ['/', '/savings-goal/', '/compound-interest/', '/mortgage-offset-calculator/', '/home-build-cost-calculator/', '/loan-repayment-calculator/', '/rent-vs-buy-calculator/', ...RULES.map((r) => `/${r.slug}/`), '/how-it-works/'];
+  const paths = ['/', ...CALCULATORS.map((c) => c.path), ...RULES.map((r) => `/${r.slug}/`), '/how-it-works/'];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${paths.map((p) => `  <url><loc>${SITE}${p}</loc></url>`).join('\n')}
@@ -271,14 +348,17 @@ ${paths.map((p) => `  <url><loc>${SITE}${p}</loc></url>`).join('\n')}
 
 /** Every file this script writes, as [relative path, contents]. */
 export function generate() {
-  const template = readFileSync(resolve(root, 'index.html'), 'utf8');
-  const files = RULES.map((r) => [`${r.slug}/index.html`, rulePage(template, r)]);
+  const budgetRel = 'personal-budget-calculator/index.html';
+  const template = withHeader(readFileSync(resolve(root, budgetRel), 'utf8'), BUDGET_PATH);
+  const files = RULES.map((r) => [`${r.slug}/index.html`, withHeader(rulePage(template, r), BUDGET_PATH)]);
   files.push(['how-it-works/index.html', howItWorks()]);
-  // The hand-written pages share the same footer, so keep theirs in step.
-  for (const rel of ['index.html', 'compound-interest/index.html', 'savings-goal/index.html', 'mortgage-offset-calculator/index.html', 'home-build-cost-calculator/index.html', 'loan-repayment-calculator/index.html', 'rent-vs-buy-calculator/index.html']) {
+  files.push(['index.html', homePage()]);
+  // The hand-written calculator pages share the same header and footer, so keep theirs in step.
+  for (const c of CALCULATORS) {
+    const rel = `${c.path.replace(/^\//, '')}index.html`;
     const text = readFileSync(resolve(root, rel), 'utf8');
     if (!FOOTER_RE.test(text)) throw new Error(`No footer found in ${rel}`);
-    files.push([rel, text.replace(FOOTER_RE, () => footer())]);
+    files.push([rel, withHeader(text, c.path).replace(FOOTER_RE, () => footer())]);
   }
   files.push(['public/sitemap.xml', sitemap()]);
   return files;
