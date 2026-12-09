@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Savings Goal Calculator: how much to save each pay | A Budget Calculator</title>
+<meta name="description" content="Free savings goal calculator. Enter a goal such as a house deposit, how long you have and an interest rate to see how much to put aside each pay.">
+<link rel="canonical" href="https://abudgetcalculator.com/savings-goal/">
+<meta name="theme-color" content="#10243e">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="A Budget Calculator">
+<meta property="og:title" content="Savings Goal Calculator: how much to save each pay | A Budget Calculator">
+<meta property="og:description" content="How much to put aside each pay to reach a savings goal.">
+<meta property="og:url" content="https://abudgetcalculator.com/savings-goal/">
+<meta property="og:image" content="https://abudgetcalculator.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<script type="module" src="/src/pages/goal.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap">
+  <a class="brand" href="/"><img src="/logo.svg" alt="" width="36" height="36">A Budget Calculator</a>
+  <nav class="topnav" aria-label="Main">
+    <a href="/">Budget</a>
+    <a href="/savings-goal/" aria-current="page">Savings goal</a>
+    <a href="/compound-interest/">Compound interest</a>
+  </nav>
+</div></header>
+<main id="main"><div class="wrap">
+<section class="hero">
+  <h1>Savings goal calculator</h1>
+  <p class="lede">Work out how much to put aside each pay to reach a goal, such as a house deposit, by a set time. Change any number and the answer updates straight away.</p>
+</section>
+
+<section class="card" aria-labelledby="in-h">
+  <h2 id="in-h">Your goal</h2>
+  <form id="form" class="field-grid" onsubmit="return false">
+    <div><label class="field-label" for="goal">Goal amount</label><div class="money"><span class="money-symbol" id="sym1" aria-hidden="true">$</span><input id="goal" inputmode="decimal" placeholder="0"></div></div>
+    <div><label class="field-label" for="initial">Already saved</label><div class="money"><span class="money-symbol" id="sym2" aria-hidden="true">$</span><input id="initial" inputmode="decimal" placeholder="0"></div></div>
+    <div><label class="field-label" for="years">Years to get there <span class="hint">(1 to 50)</span></label><input id="years" inputmode="numeric" placeholder="5"></div>
+    <div><label class="field-label" for="rate">Interest rate per year (%) <span class="hint">(0 to 20)</span></label><input id="rate" inputmode="decimal" placeholder="4"></div>
+    <div><label class="field-label" for="frequency">Put money aside</label><select id="frequency"></select></div>
+    <div><label class="field-label" for="currency">Currency</label><select id="currency"></select></div>
+  </form>
+</section>
+
+<section class="card" id="budget-card" aria-labelledby="bud-h" hidden>
+  <h2 id="bud-h">Check it against your budget</h2>
+  <p class="hint">Pick one of the buckets from your budget to see whether it is enough.</p>
+  <label class="field-label" for="bucket">Bucket</label>
+  <select id="bucket"></select>
+  <p class="compare" id="compare" role="status"></p>
+  <p><a href="/">Edit your budget</a></p>
+</section>
+
+<section class="card" aria-labelledby="out-h">
+  <h2 id="out-h">What you need</h2>
+  <dl class="stats" id="stats"></dl>
+  <p class="notice" id="done-note" hidden></p>
+  <div id="chart" class="chart"></div>
+  <ul class="legend-inline"><li><i style="background:var(--series-1)"></i>Money you paid in</li><li><i style="background:var(--series-3)"></i>Interest earned</li></ul>
+  <p><a id="grow-link" href="/compound-interest/">See this on the compound interest calculator</a></p>
+  <p class="hint">Interest is added once a year. Money you pay in during a year starts earning from the next year, so real results may be slightly better.</p>
+</section>
+</div>
+</main>
+<footer class="site-footer"><div class="wrap">A Budget Calculator is a planning tool, not financial advice. Figures are estimates based on what you enter. Nothing you type leaves your device.</div></footer>
+</body>
+</html>

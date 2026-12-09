@@ -81,3 +81,8 @@ export function currencySymbol(currency, locale) {
     .find((p) => p.type === 'currency');
   return part ? part.value : currency;
 }
+
+/** Number of decimal places the currency uses (0 for yen, 2 for most). */
+export function currencyDecimals(currency) {
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits;
+}

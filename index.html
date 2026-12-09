@@ -23,10 +23,12 @@
   <a class="brand" href="/"><img src="/logo.svg" alt="" width="36" height="36">A Budget Calculator</a>
   <nav class="topnav" aria-label="Main">
     <a href="/" aria-current="page">Budget</a>
+    <a href="/savings-goal/">Savings goal</a>
     <a href="/compound-interest/">Compound interest</a>
   </nav>
 </div></header>
 <main id="main"><div class="wrap">
+<div class="print-only" id="print-head"></div>
 
 <section class="hero">
   <h1>Split your pay into buckets.</h1>
@@ -41,7 +43,7 @@
 
 <noscript><p class="notice">This calculator needs JavaScript to run.</p></noscript>
 
-<section class="card" aria-labelledby="income-h">
+<section class="card no-print" aria-labelledby="income-h">
   <h2 id="income-h">Your income</h2>
   <div class="row-fields">
     <div>
@@ -75,17 +77,41 @@
 </section>
 
 <section class="card" aria-labelledby="res-h">
-  <div class="card-head"><h2 id="res-h">Your budget</h2><button type="button" class="btn secondary" id="download" disabled>Download CSV</button></div>
+  <div class="card-head"><h2 id="res-h">Your budget</h2>
+    <div class="head-actions no-print">
+      <button type="button" class="btn secondary" id="import-btn">Import CSV</button>
+      <button type="button" class="btn secondary" id="print" disabled>Print</button>
+      <button type="button" class="btn secondary" id="download" disabled>Download CSV</button>
+      <input type="file" id="import-file" accept=".csv,text/csv" hidden>
+    </div>
+  </div>
+  <p class="import-msg no-print" id="import-msg" role="status"></p>
   <p class="notice" id="empty-note">Enter your income above to see your budget.</p>
   <div id="results" hidden>
     <h3 class="table-title">By pay period</h3>
     <div class="table-scroll"><table id="table-short"></table></div>
     <h3 class="table-title">Over time</h3>
     <div class="table-scroll"><table id="table-long"></table></div>
+    <p class="hint" id="growth-note"></p>
+    <details class="adv no-print" id="growth">
+      <summary>Inflation and pay rises (optional)</summary>
+      <p class="hint">The over-time figures assume your income stays the same. Add a yearly pay rise and inflation to make them more realistic. Typical inflation is 2% to 3%.</p>
+      <div class="field-grid compact">
+        <div><label class="field-label" for="payrise">Pay rise each year (%)</label><input id="payrise" inputmode="decimal" placeholder="0"></div>
+        <div><label class="field-label" for="inflation">Inflation each year (%)</label><input id="inflation" inputmode="decimal" placeholder="0"></div>
+        <fieldset class="field"><legend class="field-label">Show over-time figures in</legend><div class="seg" id="dollars"></div></fieldset>
+      </div>
+    </details>
   </div>
 </section>
 
-<section class="card" aria-labelledby="bars-h" id="bars-card" hidden>
+<section class="card" id="plan-card" aria-labelledby="plan-h" hidden>
+  <div class="card-head"><h2 id="plan-h">Pay day transfers</h2><button type="button" class="btn secondary no-print" id="copy-plan">Copy as text</button></div>
+  <p class="hint" id="plan-intro"></p>
+  <ul class="plan" id="plan"></ul>
+</section>
+
+<section class="card no-print" aria-labelledby="bars-h" id="bars-card" hidden>
   <h2 id="bars-h">Where it goes</h2>
   <div class="pills" id="horizon" role="radiogroup" aria-label="Time frame"></div>
   <ul class="bars" id="bars"></ul>

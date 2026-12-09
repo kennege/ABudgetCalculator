@@ -8,6 +8,7 @@ export default defineConfig({
       input: {
         main: resolve(import.meta.dirname, 'index.html'),
         compound: resolve(import.meta.dirname, 'compound-interest/index.html'),
+        goal: resolve(import.meta.dirname, 'savings-goal/index.html'),
       },
     },
   },

@@ -175,3 +175,41 @@ tfoot td{font-weight:700;color:var(--ink);border-top:2px solid var(--ink);border
   .bar-name{grid-area:n}.bar-val{grid-area:v}.bar-track{grid-area:b}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---- additions: head actions, growth, plan, goal, print ---- */
+.head-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.import-msg{margin:6px 0 0;font-size:.92rem;color:var(--water);font-weight:600}
+.import-msg:empty{display:none}
+.import-msg.bad{color:var(--warn)}
+.adv{margin-top:16px;border:1px solid var(--line);border-radius:var(--radius);padding:4px 16px 14px;background:var(--paper)}
+.adv summary{cursor:pointer;font-weight:700;color:var(--blue-dark);padding:10px 0}
+.field-grid.compact{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.plan{list-style:none;margin:8px 0 0;padding:0}
+.plan-row{display:grid;grid-template-columns:14px 1fr auto 72px;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line-soft)}
+.plan-row:first-child{border-top:0}
+.plan-name{font-weight:600}
+.plan-amt{font-weight:800;color:var(--ink);font-size:1.05rem;text-align:right}
+.plan-link{font-size:.85rem;text-align:right}
+.plan-row.muted .plan-name,.plan-row.muted .plan-amt{color:var(--muted);font-weight:600}
+.compare{margin:14px 0 8px;padding:12px 14px;background:var(--blue-tint);border-radius:8px;color:var(--ink)}
+.compare:empty{display:none}
+.print-only{display:none}
+
+@media print{
+  @page{margin:14mm}
+  html{font-size:12px}
+  body{background:#fff;color:#000}
+  .site-header,.site-footer,.skip,.hero,.no-print,.presets,.add-form,.chips,.row-actions,.estimate,.alloc,#suggestions,#bars-card,.hint:not(#growth-note),#reset,.plan-link,.notice{display:none!important}
+  .print-only{display:block}
+  .print-only h1{font-size:1.6rem;margin:0 0 4px}
+  .card{box-shadow:none;border:0;padding:0;margin-top:14px;break-inside:avoid}
+  .card-head{margin-bottom:4px}
+  .cat-row{grid-template-columns:14px 1fr 70px 1fr;padding:4px 0}
+  input,select{border:0!important;padding:0!important;background:none!important;box-shadow:none!important;appearance:none;font-weight:600}
+  .pct span{margin-left:-2px}
+  th,td{padding:4px 8px}
+  table{font-size:11px}
+  .plan-row{padding:5px 0;grid-template-columns:14px 1fr auto}
+  .wrap{max-width:none;padding:0}
+  .swatch,.alloc-bar span,.bar-fill{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
