@@ -130,15 +130,26 @@ $(document).ready(function(){
   $(".new_box").keypress(function(event){
     if (event.keyCode === 13) {
       event.preventDefault();
-      let lid = "l" + this.id.slice(1);
-      let cid = "c" + this.id.slice(1);
-      let input = this.value;
-      let li = get_by_id(lid);
-      let node = generate("div");
-            node.innerHTML = '<li class=list-group-item> <input name="bucket" value="' 
-            + input + '" type="checkbox" checked>' +  input + '</li>'; 
-      li.appendChild(node);    
-      get_by_id(cid).checked = false;
+      let n = this.id.slice(1);
+      let input = this.value.trim();
+      if (!input) { return; }
+      let list = get_by_id("l" + n);
+      let addItem = get_by_id("a" + n);
+      let item = generate("li");
+      let label = generate("label");
+      label.className = "chip";
+      let box = generate("input");
+      box.type = "checkbox";
+      box.name = "bucket";
+      box.value = input;
+      box.checked = true;
+      let text = generate("span");
+      text.textContent = input;
+      label.appendChild(box);
+      label.appendChild(text);
+      item.appendChild(label);
+      list.insertBefore(item, addItem);
+      get_by_id("c" + n).checked = false;
       get_by_id(this.id).value = "";
     }
   });

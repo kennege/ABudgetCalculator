@@ -10,35 +10,32 @@ function plot(settings) {
         bars:{show: true, 
           barWidth:0.8,
         lineWidth: 0,
-        fillColor: { colors: [ { opacity: 0.8 }, { opacity: 0.1 } ] }
+        fillColor: { colors: [ { opacity: 1 }, { opacity: 1 } ] }
       }
     },
     legend:{
-      position: "nw"
+      position: "nw",
+      backgroundOpacity: 0
     },
-    grid:{
-      backgroundColor: { 
-        colors: ['ivory', 'white'] },
-    clickable: true,
-    hoverable: true,},
+    grid: flot_grid({clickable: true, hoverable: true}),
   };
 
   let deposit_data = GenerateData(deposits, n);
   let total_data = GenerateData(totals, n);
   let dataset = [
-    {
-    label : "deposits",
-    data : deposit_data,
-    color : 'black'
-  }, 
   {
     label : "total",
     data : total_data,
-    color : '#375e97'
+    color : '#257de0'
+  },
+  {
+    label : "deposits",
+    data : deposit_data,
+    color : '#5a6b80'
   }];
 
   let xlabel = document.head.appendChild(document.createElement('style'));
-  xlabel.innerHTML = `#flotcontainer:before {content: 'Time (years)'`;  
+  xlabel.innerHTML = `#flotcontainer::before {content: 'Time (years)'}`;  
   $.plot($("#flotcontainer"), dataset, options);  
   window.onresize = function(event) {
     $.plot($("#flotcontainer"), dataset, options);  
@@ -59,18 +56,19 @@ function GenerateData(input_data, n){
 function showTooltip(x, y, contents, color) {     
   $('<div id="tooltip">' + contents + '</div>').css( {
     position: 'absolute',
-    width: '140px',
+    width: '160px',
     display: 'none',
-    'font-family': 'sans-serif',
-    'font-size': '12px',
+    'font-family': 'Figtree, system-ui, sans-serif',
+    'font-size': '13px',
+    'border-radius': '6px',
     top: y + 5,
     left: x + 5,
     'border-width': '2px',
     'border-style': 'solid',
     'border-color': color,
     padding: '4px',
-    'background-color': "#eee",
-    opacity: 0.90
+    'background-color': "#fff",
+    opacity: 1
   }).appendTo("body").fadeIn(200);
 }
 

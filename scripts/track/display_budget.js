@@ -42,8 +42,10 @@ function plot_spending(data, plot_area_id) {
       }
     },
     legend:{
-      position: "nw"
+      position: "nw",
+      backgroundOpacity: 0
     },
+    grid: flot_grid(),
   };
   let period = convert_period(data.period);
   let history_bins = bin_spending(dates, history, data.weight*data.income, period);
@@ -61,15 +63,15 @@ function plot_spending(data, plot_area_id) {
     {
     label : data.bucket + " budget",
     data : budget_data,
-    color : 'black'
+    color : '#5a6b80'
   }, 
   {
     label : "Log",
     data : history_data,
-    color : '#375e97'
+    color : '#257de0'
   }];
   let xlabel = document.head.appendChild(generate('style'));
-  xlabel.innerHTML = `#${plot_area_id}:after {content: 'Time (${data.period}s)'}`; 
+  xlabel.innerHTML = `#${plot_area_id}::after {content: 'Time (${data.period}s)'}`; 
   $(`#${plot_area_id}`).width((0.9/PLOT_COLS)*$("#plot_row_0").width())  
   $(`#${plot_area_id}`).height((0.4/PLOT_COLS)*$("#plot_row_0").width())   
   $.plot($(`#${plot_area_id}`), dataset, options);  
@@ -112,18 +114,18 @@ function plot_savings(data, plot_area_id) {
   {
     label : data.bucket + " budget",
     data : budget_data,
-    color : 'black'
+    color : '#5a6b80'
   }, 
   {
     label : "Log (" + status + " $" + current_diff.toFixed(2) + ")",
     data : history_data,
-    color : '#375e97'
+    color : '#257de0'
   }]; 
   let xlabel = document.head.appendChild(generate('style'));
-  xlabel.innerHTML = `#${plot_area_id}:after {content: 'Time (${time})'`;  
+  xlabel.innerHTML = `#${plot_area_id}::after {content: 'Time (${time})'}`;  
   $(`#${plot_area_id}`).width((0.9/PLOT_COLS)*$("#plot_row_0").width())  
   $(`#${plot_area_id}`).height((0.4/PLOT_COLS)*$("#plot_row_0").width())  
-  $.plot($(`#${plot_area_id}`), plot_data, {legend : {position: "nw"}});
+  $.plot($(`#${plot_area_id}`), plot_data, {legend : {position: "nw", backgroundOpacity: 0}, grid: flot_grid()});
 }
 
 function bin_spending(dates, history, budget, period) {
@@ -219,34 +221,40 @@ function generate_track_box(bw_pairs) {
   let article = get_by_id('track_box');
   clear_by_id('track_box');
   let title = generate("div");
-  title.innerHTML = `<h3>Input current totals </h3>`
+  title.innerHTML = `<div class="card-head"><h2>Enter your current totals</h2></div>`;
   article.appendChild(title);
   let div = generate('div');
-  div.className = "well";
   div.id = "list_div"; 
-  let subtitle = generate('div');
-  subtitle.innerHTML = "<p id=check_title style='display:none'>New budget detected. Check one: ( Saving / Spending ) for each category.</p>" 
+  let subtitle = generate('p');
+  subtitle.id = "check_title";
+  subtitle.className = "check-title";
+  subtitle.style.display = "none";
+  subtitle.textContent = "New budget detected. Mark each category as savings or spending.";
   div.appendChild(subtitle);
   article.appendChild(div);
 
   for (let i=0;i<bw_pairs.length;i++){
     let node = generate("div");
-    node.style.marginLeft = "20%"
-    node.style.marginRight = "20%"
-    node.innerHTML = `<li class="newBudget list-group-item"> <p class=check style="display:none">
-                      ( <input id="${bw_pairs[i].bucket}_save" type=checkbox> / <input id="${bw_pairs[i].bucket}_spend" type=checkbox> )</p>   
-                      $<input name="budgetItem" style='width:80px' id="${bw_pairs[i].bucket}"> ${bw_pairs[i].bucket}</li>`;    
+    node.className = "track-row";
+    let name = bw_pairs[i].bucket;
+    node.innerHTML = `<label class="name" for="${name}"></label>
+      <div class="check"><label><input id="${name}_save" type="checkbox"> Saving</label>
+      <label><input id="${name}_spend" type="checkbox"> Spending</label></div>
+      <div class="amount">$<input name="budgetItem" id="${name}" inputmode="decimal" placeholder="0.00"></div>`;
+    node.querySelector('.name').textContent = name;
+    let save = node.querySelector('[id$="_save"]');
+    let spend = node.querySelector('[id$="_spend"]');
+    save.addEventListener('change', () => { if (save.checked) spend.checked = false; });
+    spend.addEventListener('change', () => { if (spend.checked) save.checked = false; });
     div.appendChild(node); 
-    article.appendChild(div);
   } 						
-  let chosenBuckets = get_by_class("newBucket");
-  for (let i=0;i<chosenBuckets.length;i++){
-    chosenBuckets[i].style.listStyleType = "none";
-  }
-
+  let actions = generate("div");
+  actions.className = "actions";
   let done_button = generate("button");
-  done_button.innerText = "Done";
+  done_button.innerText = "Save totals";
   done_button.className = "btn";
   done_button.id = "done_button";
-  article.appendChild(done_button);
+  done_button.type = "button";
+  actions.appendChild(done_button);
+  article.appendChild(actions);
 }

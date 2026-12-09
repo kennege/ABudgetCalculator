@@ -1,45 +1,39 @@
 <!DOCTYPE html>
-<html>
-	<head>
-		<meta charset="utf-8">
-		<title>A Budget Calculator</title>
-		<link href="../styles/style.css" rel="stylesheet">
-	  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
-		<meta name="description" content="A simple website that allows you
-		to create a budget based on the concepts of splitting your income into 'buckets'
-		that each have a different purpose.">
-		<meta property="og:image" content="https://developer.mozilla.org/static/img/opengraph-logo.png">
-		<link rel="shortcut icon" href="../images/bucket_ico_f.ico" type="image/x-icon">
-		
-		<script src="/scripts/server/Server.js" defer></script>
-
-		<script src="/scripts/User.js" defer></script>
-		<script src="/scripts/Cookie.js" defer></script>
-
-		<script src="/scripts/howto/main.js" defer></script>
-		
-		<script src="/scripts/jquery-3.6.0.js"></script>
-		<script src="/scripts/jquery.flot.js"></script>		
-	</head>
-	<body> 
-		<div class="page-header">
-			<h1><a href="../index.php">A Budget Calculator</a></h1>
-			<img id=im1 src="../images/bucket.ico" alt="logo">
-			<img id=im2 src="../images/bucket.ico" alt="logo">
-			<img id=im3 src="../images/bucket.ico" alt="logo">
-		</div>
-		<div class="topnav">
-			<ul>
-				<a href="../index.php">Create Budget</a>
-				<a href="track.html">Track Budget</a>
-				<a href="compound_interest.html">Compound Interest <br>Calculator</a>
-				<!-- <a href="hecs.html">HECS Repayment <br>Calculator</a> -->
-				<a href="how_to_use.html">How To Use</a>
-        <a id=logout style="display:none"><button id=logoutbtn type="button" class="logoutbtn btn">Logout</button></a>
-        <a id=login href="login.html">Login/<br>Sign up</a>
-			</ul>
-		</div>
-		<h2>Overview</h2>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to use | A Budget Calculator</title>
+<meta name="description" content="Split your income into buckets, each with its own purpose. Free budget calculator with savings projections and a compound interest calculator.">
+<meta name="theme-color" content="#10243e">
+<meta property="og:title" content="A Budget Calculator">
+<meta property="og:description" content="Split your income into buckets, each with its own purpose.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../images/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="../styles/site.css">
+<script src="../scripts/jquery-3.6.0.js"></script>
+<script src="../scripts/jquery.flot.js"></script>
+<script src="../scripts/server/Server.js" defer></script>
+<script src="../scripts/tools.js" defer></script>
+<script src="../scripts/User.js" defer></script>
+<script src="../scripts/Cookie.js" defer></script>
+<script src="../scripts/howto/main.js" defer></script>
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <a class="brand" href="../"><img src="../images/logo.svg" alt="">A Budget Calculator</a>
+  <nav class="topnav" aria-label="Main">
+    <a href="../">Create budget</a>
+    <a href="../pages/track.html">Track budget</a>
+    <a href="../pages/compound_interest.html">Compound interest</a>
+    <a id="logout" style="display:none"><button id="logoutbtn" type="button" class="btn">Log out</button></a>
+    <a id="login" href="../pages/login.html">Log in / Sign up</a>
+  </nav>
+</div></header>
+<main><div class="wrap"><section class="hero"><h1>How to use A Budget Calculator</h1></section><article class="card prose">
+<h2>Overview</h2>
 		<p>
 			The aim of this website it is to allow you to work out a basic budget as easily as possible.
 			The budget is based on the idea of splitting income into different categories, and assigning each of those categories a percentage (weight) of total income.
@@ -53,9 +47,9 @@
 		In step 1, enter your <b>after tax</b> income into the form, and make sure you've entered it for the correct time period.
 		In this example I've entered a salary of $2,000/fortnight.
 	</p>
-		<img src="../images/1.png" alt="1">
+		<img src="../images/1.png" alt="Step screenshot 1" loading="lazy">
 		<p>Your income is broken down for you so you can see the how much you earn over different periods of time.</p>
-		<img src="../images/2.png" alt="2">
+		<img src="../images/2.png" alt="Step screenshot 2" loading="lazy">
 		<h2>Step 2: Choose your Categories</h2>
 		<p>
 		Now it's time to decide how you want to divide your income.
@@ -64,27 +58,27 @@
 		This category is for your everyday expenses; food, rent, etc, so it's a safe bet that some of your income should be designated to this category.
 		But feel free to change it if you want.
 	</p>
-		<img src="../images/3.png" alt="3">
+		<img src="../images/3.png" alt="Step screenshot 3" loading="lazy">
 		<p>
 		In this example I have decided that I will split my income between 'Basics', 'Splurge', 'Short-term Savings', and 'Retirement'.
 	</p>
-		<img src="../images/4.png" alt="4">
+		<img src="../images/4.png" alt="Step screenshot 4" loading="lazy">
 	<h2>Step 3: Assign your Percentages/Weights</h2>
 	<p>
 	You now need to decide what percentage of your income you want to assign to each of your chosen categories.
 	To help with this process, some lists are provided that you can choose to fill out with some estimates of how much you think you will need to designated to a particular category over the course of a <b>week</b>.
 	In this example I chose to fill out the lists for my two 'Spending' categories.
 </p>
-<img src="../images/6.png" alt="6">
+<img src="../images/6.png" alt="Step screenshot 6" loading="lazy">
 <p>
 	Using these estimates, you can now assign weights to each of your chosen categories.
 </p>
-<img src="../images/8.png" alt="8">
+<img src="../images/8.png" alt="Step screenshot 8" loading="lazy">
 <h2>Step 4: Monitor and Refine</h2>
 <p>And that's it! Some information is provided for you, to help see how much you are likely to spend/save over various time periods, based on the budget you designed.
 If you want you can use this information to go back to previous steps and refine or fine-tune your budget.
 </p>
-<img src="../images/9.png" alt="9">
+<img src="../images/9.png" alt="Step screenshot 9" loading="lazy">
 <h2>Next Steps</h2>
 <p>
 	As mentioned at the beginning, one approach that might help you keep to your budget could be to set up bank accounts corresponding to each of your chosen categories.
@@ -93,6 +87,7 @@ Maybe I decide to invest some/all of the retirement savings.
 Finally, assuming you have a regular pay cycle you can setup automatic transfers to each of your accounts each cycle.
 This helps you to keep to your budget, and helps to ensure that you notice if things don't go to plan :) 
 </p>
+</article></div></main>
+<footer class="site-footer"><div class="wrap">A Budget Calculator is a planning tool, not financial advice. Figures are estimates based on what you enter.</div></footer>
 </body>
-
 </html>

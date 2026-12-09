@@ -11,19 +11,19 @@ function generateTable(settings)
   let interests = settings.get_interests();
   let div = document.getElementById("table-container");
   div.innerHTML = "";
+  let heading = document.createElement("div");
+  heading.className = "card-head";
+  heading.innerHTML = "<h2>Year by year</h2>";
+  div.appendChild(heading);
+  let scroll = document.createElement("div");
+  scroll.className = "table-scroll";
   let table = document.createElement("table");
-  table.className = "table-responsive table-condensed table-striped";
-  table.style.width = "100%";
-  table.style.marginLeft = "auto";
-  table.style.marginRight = "auto";
   
   let tableBody = document.createElement("tbody");
   let numRows = Math.ceil(n/5);
   let numCols = 5;
   for (let i=0; i<numRows; i++) {
     let rowH = tableBody.insertRow();
-    rowH.style.backgroundColor = "#375e97";
-    rowH.style.color = "white";
     let yearNum = 0;
     insertTableEntry(rowH, 0, 'Year');
     for (let j=0;j<numCols;j++) {
@@ -59,5 +59,6 @@ function generateTable(settings)
     }
   }
   table.appendChild(tableBody);
-  div.appendChild(table);
+  scroll.appendChild(table);
+  div.appendChild(scroll);
 }
