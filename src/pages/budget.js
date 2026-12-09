@@ -6,7 +6,8 @@ import {
   weeklyEstimatePct, buildRows, parsePercent, parseAmount, cleanName, newId, periodById,
   sanitizeGrowth, growthActive, splitAmount, round2,
 } from '../lib/budget.js';
-import { PRESETS, SUGGESTIONS } from '../lib/presets.js';
+import { PRESETS, SUGGESTIONS, presetById } from '../lib/presets.js';
+import { exampleMonthlyIncome } from '../lib/example.js';
 import { CURRENCIES, currencyForLocale, currencySymbol, formatMoney, currencyDecimals, isSupportedCurrency } from '../lib/currency.js';
 import { buildCsv, importBudget, CSV_FILENAME } from '../lib/csv.js';
 import { loadState, saveState, defaultState } from '../lib/storage.js';
@@ -21,6 +22,10 @@ const locale = navigator.language;
 const detected = currencyForLocale(locale);
 
 let state = loadState(storage, detected);
+// Budget-rule pages (such as /50-30-20-budget-calculator/) open with that rule's buckets.
+// This is not saved until the visitor changes something, so a saved budget is not overwritten by a visit.
+const forcedPreset = presetById(document.body.dataset.preset);
+if (forcedPreset) state.categories = forcedPreset.categories.map((c) => ({ id: newId(), name: c.name, pct: c.pct }));
 let horizon = 'year';
 const estimates = new Map(); // category id -> [{ name, amount }]
 const openEstimates = new Set();
@@ -404,9 +409,24 @@ function renderPrintHead() {
   const date = new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(new Date());
   const head = clear($('print-head'));
   head.append(
-    h('h1', { text: 'My budget' }),
+    h('p', { class: 'print-title', text: 'My budget' }),
     h('p', { text: `Income after tax: ${money(parseAmount(state.income))} ${period.label.toLowerCase()} (${state.currency}). Printed ${date}.` }));
 }
+
+function renderExample() {
+  const monthly = exampleMonthlyIncome(state.currency);
+  const built = buildRows(state.categories, monthly * 12);
+  $('example-title').textContent = `Example: ${money(monthly, { decimals: 0 })} a month after tax`;
+  renderTable($('table-example'), COLUMNS.filter((c) => c.id === 'month' || c.id === 'year'), built);
+}
+
+$('use-example').addEventListener('click', () => {
+  state.income = String(exampleMonthlyIncome(state.currency));
+  state.period = 'month';
+  persist();
+  renderIncomeControls();
+  renderResults();
+});
 
 function renderResults() {
   renderAllocation();
@@ -417,7 +437,10 @@ function renderResults() {
     el.textContent = yearly > 0 ? `${money((yearly / period.perYear) * (cat.pct / 100))} per ${period.id}` : '';
   });
   const has = yearly > 0 && state.categories.length > 0;
-  $('empty-note').hidden = has;
+  const showExample = yearly === 0 && state.categories.length > 0;
+  $('empty-note').hidden = has || showExample;
+  $('example').hidden = !showExample;
+  if (showExample) renderExample();
   $('results').hidden = !has;
   $('bars-card').hidden = !has;
   $('download').disabled = !has;

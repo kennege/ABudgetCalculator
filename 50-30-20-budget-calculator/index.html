@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>50/30/20 Budget Calculator: split your pay into needs, wants and savings | A Budget Calculator</title>
+<meta name="description" content="Free 50/30/20 budget calculator. Enter your pay and see how much goes to needs, wants and savings each pay, month and year. Change the percentages to suit you.">
+<link rel="canonical" href="https://abudgetcalculator.com/50-30-20-budget-calculator/">
+<meta name="theme-color" content="#10243e">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="A Budget Calculator">
+<meta property="og:title" content="50/30/20 Budget Calculator: split your pay into needs, wants and savings | A Budget Calculator">
+<meta property="og:description" content="Free 50/30/20 budget calculator. Enter your pay and see how much goes to needs, wants and savings each pay, month and year. Change the percentages to suit you.">
+<meta property="og:url" content="https://abudgetcalculator.com/50-30-20-budget-calculator/">
+<meta property="og:image" content="https://abudgetcalculator.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<script type="module" src="/src/pages/budget.js"></script>
+</head>
+<body data-preset="50-30-20">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap">
+  <a class="brand" href="/"><img src="/logo.svg" alt="" width="36" height="36">A Budget Calculator</a>
+  <nav class="topnav" aria-label="Main">
+    <a href="/" aria-current="page">Budget</a>
+    <a href="/savings-goal/">Savings goal</a>
+    <a href="/compound-interest/">Compound interest</a>
+  </nav>
+</div></header>
+<main id="main"><div class="wrap">
+<div class="print-only" id="print-head"></div>
+
+<section class="hero">
+  <h1>50/30/20 budget calculator</h1>
+  <p class="lede">Put half of your take-home pay towards needs, 30% towards wants and 20% towards savings and debt repayment. Enter your pay below to see the amounts.</p>
+  <p class="privacy">No accounts and nothing is uploaded. Your budget is saved in this browser only.</p>
+</section>
+
+<noscript><p class="notice">This calculator needs JavaScript to run.</p></noscript>
+
+<section class="card no-print" aria-labelledby="income-h">
+  <h2 id="income-h">Your income</h2>
+  <div class="row-fields">
+    <div>
+      <label class="field-label" for="income">Income after tax</label>
+      <div class="money"><span class="money-symbol" id="income-symbol" aria-hidden="true">$</span><input id="income" inputmode="decimal" placeholder="0.00" autocomplete="off"></div>
+    </div>
+    <fieldset class="field">
+      <legend class="field-label">Paid</legend>
+      <div class="seg" id="period"></div>
+    </fieldset>
+    <div>
+      <label class="field-label" for="currency">Currency</label>
+      <select id="currency"></select>
+    </div>
+  </div>
+</section>
+
+<section class="card" aria-labelledby="cat-h">
+  <div class="card-head"><h2 id="cat-h">Your buckets</h2><button type="button" class="link-btn" id="reset">Reset</button></div>
+  <p class="hint">Start from a preset, then change the names and percentages to suit you.</p>
+  <div class="presets" id="presets" role="group" aria-label="Presets"></div>
+  <ul class="cat-list" id="cat-list"></ul>
+  <form class="add-form" id="add-form" autocomplete="off">
+    <label class="sr-only" for="new-name">New bucket name</label>
+    <input id="new-name" placeholder="Add a bucket, e.g. Holiday" maxlength="40">
+    <button type="submit" class="btn secondary" id="add-btn">Add</button>
+  </form>
+  <div class="chips" id="suggestions" aria-label="Suggested buckets"></div>
+  <div class="alloc" aria-hidden="true"><div class="alloc-bar" id="alloc-bar"></div></div>
+  <p class="alloc-status" id="alloc-status" role="status"></p>
+</section>
+
+<section class="card" aria-labelledby="res-h">
+  <div class="card-head"><h2 id="res-h">Your budget</h2>
+    <div class="head-actions no-print">
+      <button type="button" class="btn secondary" id="import-btn">Import CSV</button>
+      <button type="button" class="btn secondary" id="print" disabled>Print</button>
+      <button type="button" class="btn secondary" id="download" disabled>Download CSV</button>
+      <input type="file" id="import-file" accept=".csv,text/csv" hidden>
+    </div>
+  </div>
+  <p class="import-msg no-print" id="import-msg" role="status"></p>
+  <p class="notice" id="empty-note">Enter your income above to see your budget.</p>
+  <div class="example no-print" id="example" hidden>
+    <h3 class="table-title" id="example-title"></h3>
+    <p class="hint">This is what your budget looks like with a typical income. Enter your own above, or try this one.</p>
+    <div class="table-scroll"><table id="table-example"></table></div>
+    <button type="button" class="btn" id="use-example">Try it with this income</button>
+  </div>
+  <div id="results" hidden>
+    <h3 class="table-title">By pay period</h3>
+    <div class="table-scroll"><table id="table-short"></table></div>
+    <h3 class="table-title">Over time</h3>
+    <div class="table-scroll"><table id="table-long"></table></div>
+    <p class="hint" id="growth-note"></p>
+    <details class="adv no-print" id="growth">
+      <summary>Inflation and pay rises (optional)</summary>
+      <p class="hint">The over-time figures assume your income stays the same. Add a yearly pay rise and inflation to make them more realistic. Typical inflation is 2% to 3%.</p>
+      <div class="field-grid compact">
+        <div><label class="field-label" for="payrise">Pay rise each year (%)</label><input id="payrise" inputmode="decimal" placeholder="0"></div>
+        <div><label class="field-label" for="inflation">Inflation each year (%)</label><input id="inflation" inputmode="decimal" placeholder="0"></div>
+        <fieldset class="field"><legend class="field-label">Show over-time figures in</legend><div class="seg" id="dollars"></div></fieldset>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section class="card" id="plan-card" aria-labelledby="plan-h" hidden>
+  <div class="card-head"><h2 id="plan-h">Pay day transfers</h2><button type="button" class="btn secondary no-print" id="copy-plan">Copy as text</button></div>
+  <p class="hint" id="plan-intro"></p>
+  <ul class="plan" id="plan"></ul>
+</section>
+
+<section class="card no-print" aria-labelledby="bars-h" id="bars-card" hidden>
+  <h2 id="bars-h">Where it goes</h2>
+  <div class="pills" id="horizon" role="radiogroup" aria-label="Time frame"></div>
+  <ul class="bars" id="bars"></ul>
+</section>
+
+<section class="card prose no-print" aria-labelledby="about-h">
+  <h2 id="about-h">About the 50/30/20 method</h2>
+  <p>The 50/30/20 rule is a simple way to divide your after-tax pay. It was popularised by Elizabeth Warren and Amelia Warren Tyagi in their book All Your Worth.</p>
+  <p>Needs are the things you must pay to live and work: rent or mortgage, groceries, utilities, transport, insurance and minimum debt payments. Wants are everything optional, such as eating out, subscriptions, hobbies and holidays. The last 20% goes to savings and to paying debt down faster than the minimum.</p>
+  <h3>A worked example</h3>
+  <p>The example uses $4,000 a month after tax. Your own numbers appear above as soon as you enter your pay.</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th scope="col">Bucket</th><th scope="col">Share</th><th scope="col">Per month</th><th scope="col">Per year</th></tr></thead>
+    <tbody>
+      <tr><td>Needs</td><td>50%</td><td>$2,000.00</td><td>$24,000</td></tr>
+      <tr><td>Wants</td><td>30%</td><td>$1,200.00</td><td>$14,400</td></tr>
+      <tr><td>Savings</td><td>20%</td><td>$800.00</td><td>$9,600</td></tr>
+    </tbody>
+    <tfoot><tr><td>Total</td><td>100%</td><td>$4,000.00</td><td>$48,000</td></tr></tfoot>
+  </table></div>
+  <h3>Who it suits</h3>
+  <p>It suits people who want one easy rule and do not want to track every purchase. Check each month that your needs really fit inside 50%.</p>
+  <h3>Where it falls short</h3>
+  <p>In expensive cities, rent alone can use more than half of your pay. If that is you, try 60/20/20 or 70/20/10 and change the percentages above until they match your life. It also works from after-tax pay, so enter what lands in your account.</p>
+  <h3>Other methods</h3>
+  <ul>
+      <li><a href="/70-20-10-budget-calculator/">70/20/10: Live on 70%, save 20% and give or pay down debt with 10%.</a></li>
+      <li><a href="/pay-yourself-first-budget-calculator/">Save first: Move 20% to savings first and spend the rest.</a></li>
+      <li><a href="/six-jars-budget-calculator/">Six jars: Necessities, long-term savings, education, play and giving.</a></li>
+  </ul>
+  <p><a class="tap" href="/how-it-works/">How every figure is worked out</a></p>
+</section>
+
+</div></main>
+<footer class="site-footer"><div class="wrap"><nav class="foot-links" aria-label="More">
+  <a href="/how-it-works/">How the figures are worked out</a>
+  <a href="/50-30-20-budget-calculator/">50/30/20 calculator</a>
+  <a href="/70-20-10-budget-calculator/">70/20/10 calculator</a>
+  <a href="/pay-yourself-first-budget-calculator/">Save first calculator</a>
+  <a href="/six-jars-budget-calculator/">Six jars calculator</a>
+</nav>
+A Budget Calculator is a planning tool, not financial advice. Figures are estimates based on what you enter. Nothing you type leaves your device.</div></footer>
+</body>
+</html>

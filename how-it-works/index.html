@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the figures are worked out | A Budget Calculator</title>
+<meta name="description" content="How A Budget Calculator works out its figures: pay periods, buckets, pay rises, inflation, compound interest and savings goals, plus what the calculators leave out.">
+<link rel="canonical" href="https://abudgetcalculator.com/how-it-works/">
+<meta name="theme-color" content="#10243e">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="A Budget Calculator">
+<meta property="og:title" content="How the figures are worked out | A Budget Calculator">
+<meta property="og:description" content="How A Budget Calculator works out its figures: pay periods, buckets, pay rises, inflation, compound interest and savings goals, plus what the calculators leave out.">
+<meta property="og:url" content="https://abudgetcalculator.com/how-it-works/">
+<meta property="og:image" content="https://abudgetcalculator.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<script type="module" src="/src/pages/info.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap">
+  <a class="brand" href="/"><img src="/logo.svg" alt="" width="36" height="36">A Budget Calculator</a>
+  <nav class="topnav" aria-label="Main">
+    <a href="/">Budget</a>
+    <a href="/savings-goal/">Savings goal</a>
+    <a href="/compound-interest/">Compound interest</a>
+  </nav>
+</div></header>
+<main id="main"><div class="wrap">
+<section class="hero">
+  <h1>How the figures are worked out</h1>
+  <p class="lede">Every number on this site comes from a few plain rules. This page lists them, with examples, and says what the calculators leave out.</p>
+</section>
+
+<section class="card prose" aria-labelledby="budget-h">
+  <h2 id="budget-h">The budget calculator</h2>
+  <h3>Pay periods</h3>
+  <p>Your pay is first turned into a yearly figure by multiplying it by the number of pay periods in a year: 12 for monthly, 26 for fortnightly, 52 for weekly, 365 for daily. Every column is then that yearly figure divided or multiplied to suit.</p>
+  <ul>
+    <li>Daily is the year divided by 365.</li>
+    <li>Weekly is the year divided by 52, fortnightly by 26 and monthly by 12.</li>
+    <li>Two, five, ten, twenty and thirty years are the yearly figure multiplied by the number of years.</li>
+  </ul>
+  <p>Because a year has 52 weeks and one or two extra days, a weekly figure times 52 is the yearly figure, but a daily figure times 7 is slightly different from the weekly one. A fortnightly pay is counted as 26 pays a year, although some years contain 27.</p>
+  <h3>Buckets</h3>
+  <p>Each bucket gets its percentage of the yearly figure. A bucket with 20% of a $60,000 year gets $12,000 a year, $1,000 a month and about $32.88 a day. Anything you have not given a home to shows as Unallocated, so the total always matches your income.</p>
+  <h3>Pay day transfers</h3>
+  <p>The transfer amounts split your pay to the smallest unit of your currency, with the leftover cents handed to the buckets that were rounded down the most. This means the transfers always add up to exactly your pay. The tables round each figure for display, so in rare cases a column can differ from its total by a cent.</p>
+  <h3>Pay rises and inflation</h3>
+  <p>By default the over-time figures assume your income never changes. If you enter a yearly pay rise, your income in year one is today's, in year two it is higher by the rise, and so on. The table adds up those years. A 3% pay rise over ten years gives 11.46 years of today's income instead of 10.</p>
+  <p>Choosing today's dollars takes inflation off as well, so the figure is worth what it would buy today. With a 3% pay rise and 2.5% inflation, ten years add up to 10.22 years of today's income. The calculator uses the growth rate (1 + pay rise) divided by (1 + inflation), minus 1.</p>
+  <h3>Weekly spending helper</h3>
+  <p>The spending estimate on each bucket adds up the weekly amounts you enter and shows them as a share of your weekly income. It is only a way to find a percentage; you can overwrite it.</p>
+</section>
+
+<section class="card prose" aria-labelledby="compound-h">
+  <h2 id="compound-h">The compound interest calculator</h2>
+  <p>Interest is added once a year. Each year the calculator takes last year's balance, adds the interest rate to it, then adds the money you paid in over the year:</p>
+  <p class="formula">new balance = old balance × (1 + rate) + deposits for the year</p>
+  <p>Money you pay in during a year only starts earning in the following year. Real accounts that add interest daily or monthly, or credit it as you pay in, will earn slightly more.</p>
+  <p>For example, start with $10,000 and pay in $1,000 a month at 5% a year. After year one, $10,000 × 1.05 + $12,000 = $22,500. After ten years the balance is $167,224, made up of $10,000 you started with, $120,000 you paid in and $37,224 of interest.</p>
+  <p>Limits are 50 years and a 20% rate. Both the interest rate and your deposits are assumed to stay the same every year.</p>
+</section>
+
+<section class="card prose" aria-labelledby="goal-h">
+  <h2 id="goal-h">The savings goal calculator</h2>
+  <p>It works the compound interest calculation backwards. It takes what your starting balance would grow to on its own, subtracts that from your goal, and spreads the remainder across the years using the same yearly compounding, so that the total lands on your goal.</p>
+  <p>For example, to reach $50,000 in 5 years from $5,000 at 4%, you would pay in about $675.69 a month. That is $45,541 in total, and the remaining $4,459 of the goal comes from interest.</p>
+  <p>The years-to-reach figure counts whole years: it is the first year in which the balance is at or above your goal.</p>
+</section>
+
+<section class="card prose" aria-labelledby="ignored-h">
+  <h2 id="ignored-h">What the calculators leave out</h2>
+  <ul>
+    <li><strong>Tax.</strong> Enter your pay after tax. Nothing here estimates tax or super.</li>
+    <li><strong>Fees and risk.</strong> Account fees, investment losses and changing interest rates are not modelled. Interest rates are fixed for the whole period.</li>
+    <li><strong>Inflation on goals.</strong> A savings goal stays the same number of dollars. If prices rise, you may need more than the goal you entered.</li>
+    <li><strong>Irregular pay.</strong> Pay is treated as one steady amount. Bonuses, overtime, gaps in work and changes of job are not included.</li>
+    <li><strong>Bill dates.</strong> The pay day plan shows how much to move per pay, not when each bill is due.</li>
+    <li><strong>Exchange rates.</strong> Picking a currency changes how amounts are shown. It does not convert anything.</li>
+    <li><strong>Leap years and calendar quirks.</strong> A year is always 365 days, 52 weeks, 26 fortnights or 12 months.</li>
+  </ul>
+  <p>These are planning tools, not financial advice. For decisions about debt, investing or tax, talk to a qualified adviser.</p>
+</section>
+
+<section class="card prose" aria-labelledby="privacy-h">
+  <h2 id="privacy-h">Where your data goes</h2>
+  <p>Nothing you type is sent to a server. Your budget is kept in your browser's own storage on this device, and the CSV file is created on your device when you press download. Clearing your browser data removes it, so download a CSV if you want a copy to keep.</p>
+  <p><a class="tap" href="/">Back to the budget calculator</a></p>
+</section>
+</div></main>
+<footer class="site-footer"><div class="wrap"><nav class="foot-links" aria-label="More">
+  <a href="/how-it-works/">How the figures are worked out</a>
+  <a href="/50-30-20-budget-calculator/">50/30/20 calculator</a>
+  <a href="/70-20-10-budget-calculator/">70/20/10 calculator</a>
+  <a href="/pay-yourself-first-budget-calculator/">Save first calculator</a>
+  <a href="/six-jars-budget-calculator/">Six jars calculator</a>
+</nav>
+A Budget Calculator is a planning tool, not financial advice. Figures are estimates based on what you enter. Nothing you type leaves your device.</div></footer>
+</body>
+</html>
