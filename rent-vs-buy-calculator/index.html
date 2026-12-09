@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rent vs Buy Calculator: which leaves you better off? | A Budget Calculator</title>
+<meta name="description" content="Free rent vs buy calculator. Compare buying a home with renting and investing the difference, with deposit, loan, running costs, growth and rent rises, over any number of years.">
+<link rel="canonical" href="https://abudgetcalculator.com/rent-vs-buy-calculator/">
+<meta name="theme-color" content="#10243e">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="A Budget Calculator">
+<meta property="og:title" content="Rent vs Buy Calculator: which leaves you better off? | A Budget Calculator">
+<meta property="og:description" content="Free rent vs buy calculator. Compare buying a home with renting and investing the difference, with deposit, loan, running costs, growth and rent rises, over any number of years.">
+<meta property="og:url" content="https://abudgetcalculator.com/rent-vs-buy-calculator/">
+<meta property="og:image" content="https://abudgetcalculator.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<script type="module" src="/src/pages/rentbuy.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap">
+  <a class="brand" href="/"><img src="/logo.svg" alt="" width="36" height="36">A Budget Calculator</a>
+  <nav class="topnav" aria-label="Main">
+    <a href="/">Personal Budget</a>
+    <a href="/savings-goal/">Savings goal</a>
+    <a href="/compound-interest/">Compound interest</a>
+    <a href="/mortgage-offset-calculator/">Mortgage offset</a>
+    <a href="/home-build-cost-calculator/">Home build cost</a>
+    <a href="/loan-repayment-calculator/">Loan repayment</a>
+    <a href="/rent-vs-buy-calculator/" aria-current="page">Rent vs buy</a>
+  </nav>
+</div></header>
+<main id="main"><div class="wrap">
+
+<section class="hero">
+  <h1>Rent vs buy calculator</h1>
+  <p class="lede">Compare buying a home with renting and investing the money you would have spent. Change any assumption and see how the answer moves.</p>
+  <p class="privacy">No accounts and nothing is uploaded. Your numbers stay in this browser.</p>
+</section>
+
+<section class="card" aria-labelledby="in-h">
+  <h2 id="in-h">Buying</h2>
+  <form id="form" class="field-grid" onsubmit="return false">
+    <div><label class="field-label" for="price">Home price</label><div class="money"><span class="money-symbol" id="sym1" aria-hidden="true">$</span><input id="price" inputmode="decimal" placeholder="800000"></div></div>
+    <div><label class="field-label" for="depositPct">Deposit (%)</label><input id="depositPct" inputmode="decimal" placeholder="20"></div>
+    <div><label class="field-label" for="rate">Mortgage rate per year (%)</label><input id="rate" inputmode="decimal" placeholder="6"></div>
+    <div><label class="field-label" for="term">Loan term in years</label><input id="term" inputmode="numeric" placeholder="30"></div>
+    <div><label class="field-label" for="buyCostsPct">Buying costs (%) <span class="hint">(duty, legal, fees)</span></label><input id="buyCostsPct" inputmode="decimal" placeholder="5"></div>
+    <div><label class="field-label" for="runningPct">Running costs per year (%) <span class="hint">(rates, insurance, repairs)</span></label><input id="runningPct" inputmode="decimal" placeholder="1.5"></div>
+    <div><label class="field-label" for="growth">Home price growth per year (%)</label><input id="growth" inputmode="decimal" placeholder="3"></div>
+    <div><label class="field-label" for="sellCostsPct">Selling costs (%)</label><input id="sellCostsPct" inputmode="decimal" placeholder="2.5"></div>
+  </form>
+  <h3>Renting</h3>
+  <form id="form2" class="field-grid" onsubmit="return false">
+    <div><label class="field-label" for="rent">Rent per month</label><div class="money"><span class="money-symbol" id="sym2" aria-hidden="true">$</span><input id="rent" inputmode="decimal" placeholder="3000"></div></div>
+    <div><label class="field-label" for="rentRise">Rent rise per year (%)</label><input id="rentRise" inputmode="decimal" placeholder="3"></div>
+    <div><label class="field-label" for="returnPct">Investment return per year (%) <span class="hint">(after tax and fees)</span></label><input id="returnPct" inputmode="decimal" placeholder="5"></div>
+    <div><label class="field-label" for="years">Compare after how many years</label><input id="years" inputmode="numeric" placeholder="10"></div>
+    <div><label class="field-label" for="currency">Currency</label><select id="currency"></select></div>
+  </form>
+  <p class="hint">The starting figures are placeholders, not forecasts. Use your own rent, price and rates.</p>
+</section>
+
+<section class="card" aria-labelledby="out-h">
+  <h2 id="out-h">Result</h2>
+  <dl class="stats" id="stats"></dl>
+  <p id="summary"></p>
+  <details class="year-table"><summary>Year by year</summary>
+    <div class="table-scroll"><table id="table"></table></div>
+  </details>
+  <p class="hint">Both paths start with the same cash. Renting invests your deposit and buying costs, then invests (or draws down) the monthly difference between owning and renting. Owning is worth the home less selling costs less the loan. Rates are held steady every year, which real markets never do.</p>
+</section>
+
+<section class="card prose no-print" aria-labelledby="about-h">
+  <h2 id="about-h">What decides rent versus buy</h2>
+  <ul>
+    <li><strong>How long you stay.</strong> Buying has big upfront and selling costs, so short stays usually favour renting.</li>
+    <li><strong>Home price growth against investment returns.</strong> These two numbers move the result the most, and both are guesses. Try a low and a high value for each.</li>
+    <li><strong>The price to rent ratio.</strong> Where rent is cheap compared with the price, renting tends to win. Where rent is high, buying does better.</li>
+    <li><strong>Discipline.</strong> The renting result assumes you really do invest the difference every month. If you would not, buying works as a forced saving plan.</li>
+  </ul>
+  <h3>What this leaves out</h3>
+  <p>Tax, including any exemption on your home and tax on investment gains. Government grants. Rate changes during the loan. Moving costs, and the value of living how you like, which no calculator measures. It is a way to test your assumptions, not a forecast and not financial advice.</p>
+  <p>If you are weighing a build rather than a purchase, try the <a href="/home-build-cost-calculator/">home build cost calculator</a>. For the loan side, see the <a href="/loan-repayment-calculator/">loan repayment calculator</a> and the <a href="/mortgage-offset-calculator/">mortgage offset calculator</a>.</p>
+  <p><a class="tap" href="/how-it-works/">How every figure is worked out</a></p>
+</section>
+
+</div></main>
+<footer class="site-footer"><div class="wrap"><nav class="foot-links" aria-label="More">
+  <a href="/how-it-works/">How the figures are worked out</a>
+  <a href="/mortgage-offset-calculator/">Mortgage offset calculator</a>
+  <a href="/home-build-cost-calculator/">Home build cost calculator</a>
+  <a href="/loan-repayment-calculator/">Loan repayment calculator</a>
+  <a href="/rent-vs-buy-calculator/">Rent vs buy calculator</a>
+  <a href="/50-30-20-budget-calculator/">50/30/20 calculator</a>
+  <a href="/70-20-10-budget-calculator/">70/20/10 calculator</a>
+  <a href="/pay-yourself-first-budget-calculator/">Save first calculator</a>
+  <a href="/six-jars-budget-calculator/">Six jars calculator</a>
+</nav>
+A Budget Calculator is a planning tool, not financial advice. Figures are estimates based on what you enter. Nothing you type leaves your device.</div></footer>
+</body>
+</html>
