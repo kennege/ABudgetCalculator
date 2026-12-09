@@ -47,6 +47,8 @@ function render() {
     stat('Loan ends sooner by', r.monthsSaved > 0 ? describeMonths(r.monthsSaved) : 'No change'),
     stat('Total interest, no extra', money(r.interestPlain)),
     stat('Total interest, with extra', money(r.interestExtra)));
+  const link = new URLSearchParams({ loan: r.inputs.loan, rate: r.inputs.rate, years: r.inputs.years, currency });
+  $('to-offset').href = `/mortgage-offset-calculator/?${link}`;
   $('summary').textContent = r.inputs.loan <= 0
     ? 'Enter a loan amount to see the result.'
     : r.inputs.extra > 0
