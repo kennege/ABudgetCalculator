@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Personal Budget Calculator: split your income into buckets | A Budget Calculator</title>
+<meta name="description" content="Free budget calculator. Split your income into buckets by percentage, try presets like 50/30/20, pick your currency and download the result as a CSV.">
+<link rel="canonical" href="https://abudgetcalculator.com/personal-budget-calculator/">
+<meta name="theme-color" content="#10243e">
+<meta name="google-site-verification" content="sbACVo9TjzlVzUNEtxNzVL9J7TPhkrvdOmW64viE-KU">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="A Budget Calculator">
+<meta property="og:title" content="Personal Budget Calculator: split your income into buckets | A Budget Calculator">
+<meta property="og:description" content="Free budget calculator. Split your income into buckets by percentage, try presets like 50/30/20, pick your currency and download the result as a CSV.">
+<meta property="og:url" content="https://abudgetcalculator.com/personal-budget-calculator/">
+<meta property="og:image" content="https://abudgetcalculator.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<script type="module" src="/src/pages/budget.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap">
+  <a class="brand" href="/"><img src="/logo.svg" alt="" width="36" height="36">A Budget Calculator</a>
+  <nav class="topnav" aria-label="Main">
+    <details class="menu" id="calc-menu">
+      <summary class="menu-btn current">Calculators</summary>
+      <div class="menu-panel"><div><p class="menu-h">Budgeting</p><ul><li><a href="/personal-budget-calculator/" aria-current="page">Personal budget</a></li></ul></div><div><p class="menu-h">Saving and investing</p><ul><li><a href="/savings-goal/">Savings goal</a></li><li><a href="/compound-interest/">Compound interest</a></li></ul></div><div><p class="menu-h">Loans and property</p><ul><li><a href="/mortgage-offset-calculator/">Mortgage offset</a></li><li><a href="/loan-repayment-calculator/">Loan repayment</a></li><li><a href="/home-build-cost-calculator/">Home build cost</a></li><li><a href="/rent-vs-buy-calculator/">Rent vs buy</a></li></ul></div><p class="menu-all"><a href="/#calculators">See all calculators</a></p></div>
+    </details>
+    <a href="/how-it-works/">How it works</a>
+  </nav>
+</div></header>
+<main id="main"><div class="wrap">
+<div class="print-only" id="print-head"></div>
+
+<section class="hero">
+  <h1>Split your pay into buckets.</h1>
+  <p class="lede">Decide what share of each pay goes where: needs, wants, savings, giving. This calculator turns those shares into dollar amounts by the day, month and year, and shows what they add up to over 30 years.</p>
+  <ol class="steps">
+    <li>Enter what you take home after tax.</li>
+    <li>Pick a preset or set your own percentages.</li>
+    <li>Read the numbers and download them as a CSV.</li>
+  </ol>
+  <p class="privacy">No accounts and nothing is uploaded. Your budget is saved in this browser only.</p>
+</section>
+
+<noscript><p class="notice">This calculator needs JavaScript to run.</p></noscript>
+
+<section class="card no-print" aria-labelledby="income-h">
+  <h2 id="income-h">Your income</h2>
+  <div class="row-fields">
+    <div>
+      <label class="field-label" for="income">Income after tax</label>
+      <div class="money"><span class="money-symbol" id="income-symbol" aria-hidden="true">$</span><input id="income" inputmode="decimal" placeholder="0.00" autocomplete="off"></div>
+    </div>
+    <fieldset class="field">
+      <legend class="field-label">Paid</legend>
+      <div class="seg" id="period"></div>
+    </fieldset>
+    <div>
+      <label class="field-label" for="currency">Currency</label>
+      <select id="currency"></select>
+    </div>
+  </div>
+</section>
+
+<section class="card" aria-labelledby="cat-h">
+  <div class="card-head"><h2 id="cat-h">Your buckets</h2><button type="button" class="link-btn" id="reset">Reset</button></div>
+  <p class="hint">Start from a preset, then change the names and percentages to suit you.</p>
+  <div class="presets" id="presets" role="group" aria-label="Presets"></div>
+  <ul class="cat-list" id="cat-list"></ul>
+  <form class="add-form" id="add-form" autocomplete="off">
+    <label class="sr-only" for="new-name">New bucket name</label>
+    <input id="new-name" placeholder="Add a bucket, e.g. Holiday" maxlength="40">
+    <button type="submit" class="btn secondary" id="add-btn">Add</button>
+  </form>
+  <div class="chips" id="suggestions" aria-label="Suggested buckets"></div>
+  <div class="alloc" aria-hidden="true"><div class="alloc-bar" id="alloc-bar"></div></div>
+  <p class="alloc-status" id="alloc-status" role="status"></p>
+</section>
+
+<section class="card" aria-labelledby="res-h">
+  <div class="card-head"><h2 id="res-h">Your budget</h2>
+    <div class="head-actions no-print">
+      <button type="button" class="btn secondary" id="import-btn">Import CSV</button>
+      <button type="button" class="btn secondary" id="print" disabled>Print</button>
+      <button type="button" class="btn secondary" id="download" disabled>Download CSV</button>
+      <input type="file" id="import-file" accept=".csv,text/csv" hidden>
+    </div>
+  </div>
+  <p class="import-msg no-print" id="import-msg" role="status"></p>
+  <p class="notice" id="empty-note">Enter your income above to see your budget.</p>
+  <div class="example no-print" id="example" hidden>
+    <h3 class="table-title" id="example-title"></h3>
+    <p class="hint">This is what your budget looks like with a typical income. Enter your own above, or try this one.</p>
+    <div class="table-scroll"><table id="table-example"></table></div>
+    <button type="button" class="btn" id="use-example">Try it with this income</button>
+  </div>
+  <div id="results" hidden>
+    <div class="seg view-switch no-print" id="view" role="radiogroup" aria-label="What to show"></div>
+
+    <div class="view-panel" id="panel-table">
+      <div class="table-scroll"><table id="table-main"></table></div>
+      <details class="adv no-print" id="more">
+        <summary>Daily, weekly and long-term figures</summary>
+        <h3 class="table-title">By pay period</h3>
+        <div class="table-scroll"><table id="table-short"></table></div>
+        <h3 class="table-title">Over time</h3>
+        <div class="table-scroll"><table id="table-long"></table></div>
+        <p class="hint" id="growth-note"></p>
+      </details>
+      <details class="adv no-print" id="growth">
+        <summary>Inflation and pay rises (optional)</summary>
+        <p class="hint">The over-time figures assume your income stays the same. Add a yearly pay rise and inflation to make them more realistic. Typical inflation is 2% to 3%.</p>
+        <div class="field-grid compact">
+          <div><label class="field-label" for="payrise">Pay rise each year (%)</label><input id="payrise" inputmode="decimal" placeholder="0"></div>
+          <div><label class="field-label" for="inflation">Inflation each year (%)</label><input id="inflation" inputmode="decimal" placeholder="0"></div>
+          <fieldset class="field"><legend class="field-label">Show over-time figures in</legend><div class="seg" id="dollars"></div></fieldset>
+        </div>
+      </details>
+    </div>
+
+    <div class="view-panel" id="panel-plan" hidden>
+      <div class="card-head"><h3 id="plan-h">Pay day transfers</h3><button type="button" class="btn secondary no-print" id="copy-plan">Copy as text</button></div>
+      <p class="hint" id="plan-intro"></p>
+      <ul class="plan" id="plan"></ul>
+    </div>
+
+    <div class="view-panel no-print" id="panel-chart" hidden>
+      <h3 id="bars-h">Where it goes</h3>
+      <div class="pills" id="horizon" role="radiogroup" aria-label="Time frame"></div>
+      <ul class="bars" id="bars"></ul>
+    </div>
+  </div>
+</section>
+
+</div></main>
+<footer class="site-footer"><div class="wrap"><nav class="foot-links" aria-label="More">
+  <a href="/how-it-works/">How the figures are worked out</a>
+  <a href="/personal-budget-calculator/">Personal budget calculator</a>
+  <a href="/savings-goal/">Savings goal calculator</a>
+  <a href="/compound-interest/">Compound interest calculator</a>
+  <a href="/mortgage-offset-calculator/">Mortgage offset calculator</a>
+  <a href="/loan-repayment-calculator/">Loan repayment calculator</a>
+  <a href="/home-build-cost-calculator/">Home build cost calculator</a>
+  <a href="/rent-vs-buy-calculator/">Rent vs buy calculator</a>
+  <a href="/50-30-20-budget-calculator/">50/30/20 calculator</a>
+  <a href="/70-20-10-budget-calculator/">70/20/10 calculator</a>
+  <a href="/pay-yourself-first-budget-calculator/">Save first calculator</a>
+  <a href="/six-jars-budget-calculator/">Six jars calculator</a>
+</nav>
+A Budget Calculator is a planning tool, not financial advice. Figures are estimates based on what you enter. Nothing you type leaves your device.</div></footer>
+</body>
+</html>

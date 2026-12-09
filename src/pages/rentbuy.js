@@ -1,5 +1,6 @@
 import '@fontsource-variable/figtree/wght.css';
 import '../styles/main.css';
+import '../ui/menu.js';
 import { h, clear, fillCurrencySelect } from '../lib/dom.js';
 import { RB_DEFAULTS, compareRentBuy } from '../lib/rentbuy.js';
 import { CURRENCIES, currencyForLocale, currencySymbol, formatMoney, isSupportedCurrency } from '../lib/currency.js';

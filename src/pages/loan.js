@@ -1,5 +1,6 @@
 import '@fontsource-variable/figtree/wght.css';
 import '../styles/main.css';
+import '../ui/menu.js';
 import { h, clear, fillCurrencySelect } from '../lib/dom.js';
 import { LOAN_DEFAULTS, LOAN_FREQUENCIES, compareExtra } from '../lib/loan.js';
 import { describeMonths } from '../lib/offset.js';
