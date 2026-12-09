@@ -81,7 +81,7 @@ function rulePage(template, rule) {
   out = replaceOnce(out, '<meta property="og:title" content="A Budget Calculator: split your income into buckets">', `<meta property="og:title" content="${esc(rule.title)} | A Budget Calculator">`, 'og:title');
   out = replaceOnce(out, '<meta property="og:description" content="Free budget calculator. Split your income into buckets by percentage, try presets like 50/30/20, pick your currency and download the result as a CSV.">', `<meta property="og:description" content="${esc(rule.description)}">`, 'og:description');
   out = replaceOnce(out, '<meta property="og:url" content="https://abudgetcalculator.com/">', `<meta property="og:url" content="${url}">`, 'og:url');
-  out = replaceOnce(out, '<a href="/" aria-current="page">Budget</a>', '<a href="/" aria-current="page">Budget</a>', 'nav');
+  out = replaceOnce(out, '<a href="/" aria-current="page">Personal Budget</a>', '<a href="/" aria-current="page">Personal Budget</a>', 'nav');
   out = replaceOnce(out, '<body>', `<body data-preset="${rule.presetId}">`, 'body');
   const hero = out.match(/<section class="hero">[\s\S]*?<\/section>/);
   if (!hero) throw new Error('Template changed: hero not found');
@@ -123,7 +123,7 @@ function shell({ title, description, path, body }) {
 <header class="site-header"><div class="wrap">
   <a class="brand" href="/"><img src="/logo.svg" alt="" width="36" height="36">A Budget Calculator</a>
   <nav class="topnav" aria-label="Main">
-    <a href="/">Budget</a>
+    <a href="/">Personal Budget</a>
     <a href="/savings-goal/">Savings goal</a>
     <a href="/compound-interest/">Compound interest</a>
     <a href="/mortgage-offset-calculator/">Mortgage offset</a>
