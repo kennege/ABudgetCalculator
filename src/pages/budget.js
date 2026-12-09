@@ -89,6 +89,7 @@ function renderGrowthControls() {
       h('span', { text: label })));
   }
   $('growth').open = growthActive(state.growth);
+  if (growthActive(state.growth)) $('more').open = true;
 }
 
 function readGrowth() {
@@ -97,6 +98,7 @@ function readGrowth() {
     inflation: $('inflation').value,
     real: document.querySelector('input[name=dollars]:checked')?.value === 'true',
   });
+  if (growthActive(state.growth)) $('more').open = true;
   persist();
   renderResults();
 }
@@ -322,6 +324,29 @@ function renderTable(table, cols, built) {
     h('tfoot', {}, h('tr', {}, h('td', { text: 'Total' }), cols.map((c) => h('td', { text: fmt(c, built.totals.amounts[c.id]) })))));
 }
 
+const VIEWS = [['table', 'Table'], ['plan', 'Pay day transfers'], ['chart', 'Chart']];
+let view = 'table';
+
+function renderViews() {
+  const box = clear($('view'));
+  for (const [id, label] of VIEWS) {
+    box.append(h('label', {},
+      h('input', { type: 'radio', name: 'view', value: id, checked: id === view }),
+      h('span', { text: label })));
+  }
+  for (const [id] of VIEWS) $(`panel-${id}`).hidden = id !== view;
+}
+
+$('view').addEventListener('change', (e) => {
+  view = e.target.value;
+  for (const [id] of VIEWS) $(`panel-${id}`).hidden = id !== view;
+});
+
+// Printing shows the table and the pay day transfers, with the extra figures opened.
+let moreWasOpen = false;
+window.addEventListener('beforeprint', () => { moreWasOpen = $('more').open; $('more').open = true; });
+window.addEventListener('afterprint', () => { $('more').open = moreWasOpen; });
+
 function renderHorizons() {
   const box = clear($('horizon'));
   for (const c of COLUMNS) {
@@ -363,9 +388,7 @@ function planRows() {
 function renderPlan() {
   const { pay, rows, left, decimals } = planRows();
   const period = periodById(state.period);
-  const card = $('plan-card');
-  card.hidden = !(pay > 0 && rows.length);
-  if (card.hidden) return;
+  if (!(pay > 0 && rows.length)) { clear($('plan')); return; }
   $('plan-intro').textContent = `Each ${period.id} when you are paid ${money(pay)}, move these amounts into separate accounts or envelopes.`;
   const list = clear($('plan'));
   for (const { cat, amount } of rows) {
@@ -442,7 +465,6 @@ function renderResults() {
   $('example').hidden = !showExample;
   if (showExample) renderExample();
   $('results').hidden = !has;
-  $('bars-card').hidden = !has;
   $('download').disabled = !has;
   $('print').disabled = !has;
   renderPlan();
@@ -450,6 +472,8 @@ function renderResults() {
   if (!has) return;
   const built = buildRows(state.categories, yearly, state.growth);
   $('growth-note').textContent = growthNote();
+  const mainIds = [...new Set([period.id, 'month', 'year'])];
+  renderTable($('table-main'), COLUMNS.filter((c) => mainIds.includes(c.id)), built);
   renderTable($('table-short'), COLUMNS.slice(0, 5), built);
   renderTable($('table-long'), COLUMNS.slice(5), built);
   renderBars(built);
@@ -506,4 +530,5 @@ renderGrowthControls();
 renderPresets();
 renderCategories();
 renderHorizons();
+renderViews();
 renderResults();
