@@ -10,7 +10,6 @@ class Tally {
     listBox.style.display = "block";
     let listArea = document.getElementById("tally_block");
     let listFlex = document.createElement("article");
-    listArea.className = "well";
     listFlex.className = "listflex";
     while(listArea.firstChild){
       listArea.removeChild(listArea.firstChild);
@@ -21,15 +20,14 @@ class Tally {
       let listName=document.createElement('p');
       listName.innerHTML = bw_pairs[i].bucket + ": $0";
       listName.id = "title" + i;
-      listName.style.color = "ivory";
       listDiv.appendChild(listName);
       let list = document.createElement("ul");
       list.id = "tally" + i;
       let listEntry = document.createElement("li");
       listEntry.className = "newentry";
-      listEntry.innerHTML = `<div><input style='color:black' placeholder="Item" id='item${i}' size="10"> \
-                            <input style='color:black' placeholder="$" id='val${i}' size="1"><button style='color:black; margin-left:5px;' type="button" \
-                            class="btn-xs" onclick="${this.name}.add_entry('${i}','tally${i}')">Add</button></div>`;
+      listEntry.innerHTML = `<div><input placeholder="Item" id='item${i}' aria-label="Item name" size="10"> \
+                            <input placeholder="$" id='val${i}' aria-label="Amount" inputmode="decimal" size="4"><button type="button" \
+                            class="btn-sm" onclick="${this.name}.add_entry('${i}','tally${i}')">Add</button></div>`;
       list.appendChild(listEntry);
       listDiv.appendChild(list);
       listFlex.appendChild(listDiv);     
@@ -47,9 +45,15 @@ class Tally {
     let value = document.getElementById('val'+liID).value;
     let listEntry = document.createElement("li");
     listEntry.id = item;
-    listEntry.style.color = "ivory";
-    listEntry.innerHTML = `<div> ${item}: $${value}<button type="button" style='color:black; margin-left:5px;' class="btn-xs"\
-                          onclick="${this.name}.delete_entry('${item}','${value}','title${liID}')">Delete</button></div>`;
+    let entryDiv = document.createElement("div");
+    entryDiv.appendChild(document.createTextNode(`${item}: $${value} `));
+    let del = document.createElement("button");
+    del.type = "button";
+    del.className = "btn-sm";
+    del.textContent = "Delete";
+    del.addEventListener("click", () => this.delete_entry(item, value, 'title' + liID));
+    entryDiv.appendChild(del);
+    listEntry.appendChild(entryDiv);
     list.insertBefore(listEntry,list.lastChild);
 
     // update total tally and weight

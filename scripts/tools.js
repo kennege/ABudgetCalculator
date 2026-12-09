@@ -54,3 +54,21 @@ function generate(type) {
 function print(...input) {
   input.forEach(arg => console.log(arg))
 }
+
+
+// Shared chart styling (categorical palette, in fixed order)
+const CHART_COLORS = ['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647'];
+const CHART_INK = '#10243e';
+const CHART_MUTED = '#5a6b80';
+function chart_color(i) {
+  return CHART_COLORS[i % CHART_COLORS.length];
+}
+function flot_grid(extra) {
+  return Object.assign({
+    borderWidth: 0,
+    color: CHART_MUTED,
+    tickColor: '#e8edf3',
+    labelMargin: 10,
+    margin: {top: 10, right: 10, bottom: 4, left: 4}
+  }, extra || {});
+}

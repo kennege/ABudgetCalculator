@@ -55,29 +55,24 @@ class Result {
         }
       }
       let data = [];
-      let mult = 0;
-      let colours = ['black','blue','brown','red','aqua','crimson','cyan','pink','orange','yellow','purple','grey','green'];
-      for (let i=0;i<bw_pairs.length;i++){
-        if ((i+1) % (colours.length+1) == 0){
-          mult+=colours.length;
-        }
+            for (let i=0;i<bw_pairs.length;i++){
         let pair = {};
         pair.label = bw_pairs[i].bucket;
         pair.data = [];
         pair.data.push([0,0]);
         pair.data.push([unit, bw_pairs[i].weight * multiplier * anIncome.get()]);
         pair.points = {symbol: "circle"};
-        pair.color = colours[i - mult];
+        pair.color = chart_color(i);
         data.push(pair);    
       }
       let xlabel = document.head.appendChild(document.createElement('style'));
-      xlabel.innerHTML = `#flotcontainer:before {content: 'Time (${time})'`;    
+      xlabel.innerHTML = `#flotcontainer::before {content: 'Time (${time})'}`;    
       $('#plot-container').show();
       $("#flotcontainer").width(  0.9*$("#plot-container").width()  )
-      $.plot($("#flotcontainer"), data, {legend : {position: "nw"}});
+      $.plot($("#flotcontainer"), data, {legend : {position: "nw", backgroundOpacity: 0}, grid: flot_grid(), series: {lines: {show: true, lineWidth: 2.5}, points: {show: true, radius: 4, fill: true, fillColor: '#ffffff'}}});
       window.onresize = function(event) {
       $("#flotcontainer").width( 0.9* $("#plot-container").width()  )
-        $.plot($("#flotcontainer"), data, {legend : {position: "nw"}});
+        $.plot($("#flotcontainer"), data, {legend : {position: "nw", backgroundOpacity: 0}, grid: flot_grid(), series: {lines: {show: true, lineWidth: 2.5}, points: {show: true, radius: 4, fill: true, fillColor: '#ffffff'}}});
     }
   }
   

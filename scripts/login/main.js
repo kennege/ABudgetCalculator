@@ -22,7 +22,6 @@ $(document).ready(function(){
 
   function signup_cb(server_response) {
     if (server_response.includes('SUCCESS')){
-      this.save_session(name, password_1);
       print("SERVER: Sign up SUCCESS.\n");
       let name = $("#s_name").val();
       let password_1 = $("#s_password1").val();
@@ -30,6 +29,8 @@ $(document).ready(function(){
       welcomer(server_response, name, password_1, remember);
       server.save_session(name, password_1);
       server.show_logout();
+    } else {
+      show_auth_message(server_response.replace(/^FAIL:\s*/, "").trim() || "Could not create your account. Try a different username.");
     }   
   }
 
@@ -52,6 +53,7 @@ $(document).ready(function(){
       server.show_logout();
     } else {
       print("SERVER: Login FAILED.\n");
+      show_auth_message("Incorrect username or password. Check them and try again.");
     }
   }
 
@@ -110,6 +112,11 @@ function welcomer(output, name, password, remember) {
 
 function hide_popup() {
   $("#popup").remove();
+  $("#auth_msg").empty();
+}
+
+function show_auth_message(text) {
+  $("#auth_msg").empty().append($('<p class="msg error" id="popup"></p>').text(text));
 }
 
 function show_popup(text) {
