@@ -155,6 +155,19 @@ tfoot td{font-weight:700;color:var(--ink);border-top:2px solid var(--ink);border
 .year-table summary{cursor:pointer;font-weight:700;color:var(--blue-dark);padding:6px 0}
 
 .site-footer{border-top:1px solid var(--line);background:var(--card);color:var(--muted);font-size:.85rem;padding:20px 0}
+.foot-links{display:flex;flex-wrap:wrap;gap:0 18px;margin-bottom:10px}
+.foot-links a{display:inline-block;padding:8px 0;color:var(--blue-dark);font-weight:600}
+
+.prose{max-width:none}
+.prose > *{max-width:68ch}
+.prose > .table-scroll{max-width:none}
+.prose h3{margin-top:1.4em}
+.prose ul{padding-left:1.3em;margin:0 0 1em}
+.prose li{margin:.3em 0}
+.prose li a{display:inline-block;padding:4px 0}
+.tap{font-weight:600}
+.formula{padding:10px 14px;background:var(--paper);border-left:3px solid var(--blue);border-radius:4px;font-weight:600;color:var(--ink)}
+.example .btn{margin-top:14px}
 
 @media (max-width:760px){
   html{font-size:16px}
@@ -195,13 +208,29 @@ tfoot td{font-weight:700;color:var(--ink);border-top:2px solid var(--ink);border
 .compare:empty{display:none}
 .print-only{display:none}
 
+/* Touch screens: make every tap target at least 44px, with space between neighbours. */
+@media (pointer:coarse){
+  .brand{min-height:44px}
+  .topnav a{padding:12px 14px}
+  .icon-btn{width:44px;height:44px;font-size:1.15rem}
+  .link-btn{padding:12px 10px}
+  .btn-sm{min-height:44px;padding:8px 14px}
+  .chips{gap:8px}
+  .chip{min-height:44px;padding:8px 16px}
+  input:not([type=radio]):not([type=checkbox]),select{min-height:44px}
+  .plan-link{display:inline-block;padding:12px 0}
+  .tap{display:inline-block;padding:12px 0}
+  .foot-links a{padding:12px 0}
+  .year-table summary,.adv summary{padding:12px 0}
+}
+
 @media print{
   @page{margin:14mm}
   html{font-size:12px}
   body{background:#fff;color:#000}
-  .site-header,.site-footer,.skip,.hero,.no-print,.presets,.add-form,.chips,.row-actions,.estimate,.alloc,#suggestions,#bars-card,.hint:not(#growth-note),#reset,.plan-link,.notice{display:none!important}
+  .site-header,.site-footer,.skip,.hero,.no-print,.presets,.add-form,.chips,.row-actions,.estimate,.alloc,#suggestions,#bars-card,.hint:not(#growth-note),#example,.prose,.foot-links,#reset,.plan-link,.notice{display:none!important}
   .print-only{display:block}
-  .print-only h1{font-size:1.6rem;margin:0 0 4px}
+  .print-only .print-title{font-size:1.6rem;font-weight:800;color:var(--ink);margin:0 0 4px}
   .card{box-shadow:none;border:0;padding:0;margin-top:14px;break-inside:avoid}
   .card-head{margin-bottom:4px}
   .cat-row{grid-template-columns:14px 1fr 70px 1fr;padding:4px 0}

@@ -1,0 +1,251 @@
+// Generates the static content pages (budget-rule pages and "How it works") and the sitemap.
+// Run with `npm run pages`. A unit test fails if the committed files are out of date.
+
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { RULES, RULES_BY_PRESET, SITE, EXAMPLE_NOTE } from '../src/content/rules.js';
+import { splitAmount, horizonFactor } from '../src/lib/budget.js';
+import { projectGrowth } from '../src/lib/compound.js';
+import { requiredDeposit } from '../src/lib/goal.js';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const usd0 = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+const usd2 = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+export const EXAMPLE_MONTHLY = 4000;
+
+const FOOTER_LINKS = () => `<nav class="foot-links" aria-label="More">
+  <a href="/how-it-works/">How the figures are worked out</a>
+${RULES.map((r) => `  <a href="/${r.slug}/">${esc(r.preset.name)} calculator</a>`).join('\n')}
+</nav>`;
+const DISCLAIMER = 'A Budget Calculator is a planning tool, not financial advice. Figures are estimates based on what you enter. Nothing you type leaves your device.';
+const footer = () => `<footer class="site-footer"><div class="wrap">${FOOTER_LINKS()}\n${DISCLAIMER}</div></footer>`;
+const FOOTER_RE = /<footer class="site-footer"><div class="wrap">[\s\S]*?<\/div><\/footer>/;
+
+function replaceOnce(text, from, to, label) {
+  const first = text.indexOf(from);
+  if (first === -1 || text.indexOf(from, first + 1) !== -1) throw new Error(`Template changed: expected exactly one "${label}"`);
+  return text.replace(from, () => to);
+}
+
+/* ---------- budget-rule pages ---------- */
+
+function exampleTable(rule) {
+  const pcts = rule.preset.categories.map((c) => c.pct);
+  const monthly = splitAmount(EXAMPLE_MONTHLY, pcts);
+  const yearly = splitAmount(EXAMPLE_MONTHLY * 12, pcts);
+  const rows = rule.preset.categories.map((c, i) => `<tr><td>${esc(c.name)}</td><td>${c.pct}%</td><td>${usd2.format(monthly[i])}</td><td>${usd0.format(yearly[i])}</td></tr>`).join('\n      ');
+  return `<div class="table-scroll"><table>
+    <thead><tr><th scope="col">Bucket</th><th scope="col">Share</th><th scope="col">Per month</th><th scope="col">Per year</th></tr></thead>
+    <tbody>
+      ${rows}
+    </tbody>
+    <tfoot><tr><td>Total</td><td>100%</td><td>${usd2.format(EXAMPLE_MONTHLY)}</td><td>${usd0.format(EXAMPLE_MONTHLY * 12)}</td></tr></tfoot>
+  </table></div>`;
+}
+
+function ruleArticle(rule) {
+  const related = rule.related.map((id) => RULES_BY_PRESET[id]).map((r) => `<li><a href="/${r.slug}/">${esc(r.preset.name)}: ${esc(r.preset.description)}</a></li>`).join('\n      ');
+  return `<section class="card prose no-print" aria-labelledby="about-h">
+  <h2 id="about-h">About the ${esc(rule.preset.name)} method</h2>
+  ${rule.about.map((p) => `<p>${esc(p)}</p>`).join('\n  ')}
+  <h3>A worked example</h3>
+  <p>${esc(EXAMPLE_NOTE)}</p>
+  ${exampleTable(rule)}
+  <h3>Who it suits</h3>
+  <p>${esc(rule.fits)}</p>
+  <h3>Where it falls short</h3>
+  <p>${esc(rule.limits)}</p>
+  <h3>Other methods</h3>
+  <ul>
+      ${related}
+  </ul>
+  <p><a class="tap" href="/how-it-works/">How every figure is worked out</a></p>
+</section>
+`;
+}
+
+function rulePage(template, rule) {
+  const url = `${SITE}/${rule.slug}/`;
+  let out = template;
+  out = replaceOnce(out, '<title>A Budget Calculator: split your income into buckets</title>', `<title>${esc(rule.title)} | A Budget Calculator</title>`, 'title');
+  const metaDesc = '<meta name="description" content="Free budget calculator. Split your income into buckets by percentage, try presets like 50/30/20, pick your currency and download the result as a CSV.">';
+  out = replaceOnce(out, metaDesc, `<meta name="description" content="${esc(rule.description)}">`, 'description');
+  out = replaceOnce(out, '<link rel="canonical" href="https://abudgetcalculator.com/">', `<link rel="canonical" href="${url}">`, 'canonical');
+  out = replaceOnce(out, '<meta property="og:title" content="A Budget Calculator: split your income into buckets">', `<meta property="og:title" content="${esc(rule.title)} | A Budget Calculator">`, 'og:title');
+  out = replaceOnce(out, '<meta property="og:description" content="Free budget calculator. Split your income into buckets by percentage, try presets like 50/30/20, pick your currency and download the result as a CSV.">', `<meta property="og:description" content="${esc(rule.description)}">`, 'og:description');
+  out = replaceOnce(out, '<meta property="og:url" content="https://abudgetcalculator.com/">', `<meta property="og:url" content="${url}">`, 'og:url');
+  out = replaceOnce(out, '<a href="/" aria-current="page">Budget</a>', '<a href="/" aria-current="page">Budget</a>', 'nav');
+  out = replaceOnce(out, '<body>', `<body data-preset="${rule.presetId}">`, 'body');
+  const hero = out.match(/<section class="hero">[\s\S]*?<\/section>/);
+  if (!hero) throw new Error('Template changed: hero not found');
+  const newHero = `<section class="hero">
+  <h1>${esc(rule.h1)}</h1>
+  <p class="lede">${esc(rule.lede)}</p>
+  <p class="privacy">No accounts and nothing is uploaded. Your budget is saved in this browser only.</p>
+</section>`;
+  out = out.replace(hero[0], () => newHero);
+  out = replaceOnce(out, '</div></main>', `${ruleArticle(rule)}\n</div></main>`, 'main end');
+  return out.replace(FOOTER_RE, () => footer());
+}
+
+/* ---------- How it works ---------- */
+
+function shell({ title, description, path, body }) {
+  const url = `${SITE}${path}`;
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}">
+<link rel="canonical" href="${url}">
+<meta name="theme-color" content="#10243e">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="A Budget Calculator">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${SITE}/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<script type="module" src="/src/pages/info.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap">
+  <a class="brand" href="/"><img src="/logo.svg" alt="" width="36" height="36">A Budget Calculator</a>
+  <nav class="topnav" aria-label="Main">
+    <a href="/">Budget</a>
+    <a href="/savings-goal/">Savings goal</a>
+    <a href="/compound-interest/">Compound interest</a>
+  </nav>
+</div></header>
+<main id="main"><div class="wrap">
+${body}
+</div></main>
+${footer()}
+</body>
+</html>
+`;
+}
+
+export function howItWorksNumbers() {
+  const growth = projectGrowth({ initial: 10000, deposit: 1000, frequency: 'month', years: 10, rate: 5 });
+  const goal = requiredDeposit({ goal: 50000, initial: 5000, frequency: 'month', years: 5, rate: 4 });
+  return {
+    year1: growth[0],
+    year10: growth[9],
+    goal,
+    rise10: horizonFactor(10, { payRise: 3, inflation: 0, real: false }),
+    real10: horizonFactor(10, { payRise: 3, inflation: 2.5, real: true }),
+  };
+}
+
+function howItWorks() {
+  const n = howItWorksNumbers();
+  const body = `<section class="hero">
+  <h1>How the figures are worked out</h1>
+  <p class="lede">Every number on this site comes from a few plain rules. This page lists them, with examples, and says what the calculators leave out.</p>
+</section>
+
+<section class="card prose" aria-labelledby="budget-h">
+  <h2 id="budget-h">The budget calculator</h2>
+  <h3>Pay periods</h3>
+  <p>Your pay is first turned into a yearly figure by multiplying it by the number of pay periods in a year: 12 for monthly, 26 for fortnightly, 52 for weekly, 365 for daily. Every column is then that yearly figure divided or multiplied to suit.</p>
+  <ul>
+    <li>Daily is the year divided by 365.</li>
+    <li>Weekly is the year divided by 52, fortnightly by 26 and monthly by 12.</li>
+    <li>Two, five, ten, twenty and thirty years are the yearly figure multiplied by the number of years.</li>
+  </ul>
+  <p>Because a year has 52 weeks and one or two extra days, a weekly figure times 52 is the yearly figure, but a daily figure times 7 is slightly different from the weekly one. A fortnightly pay is counted as 26 pays a year, although some years contain 27.</p>
+  <h3>Buckets</h3>
+  <p>Each bucket gets its percentage of the yearly figure. A bucket with 20% of a $60,000 year gets $12,000 a year, $1,000 a month and about $32.88 a day. Anything you have not given a home to shows as Unallocated, so the total always matches your income.</p>
+  <h3>Pay day transfers</h3>
+  <p>The transfer amounts split your pay to the smallest unit of your currency, with the leftover cents handed to the buckets that were rounded down the most. This means the transfers always add up to exactly your pay. The tables round each figure for display, so in rare cases a column can differ from its total by a cent.</p>
+  <h3>Pay rises and inflation</h3>
+  <p>By default the over-time figures assume your income never changes. If you enter a yearly pay rise, your income in year one is today's, in year two it is higher by the rise, and so on. The table adds up those years. A 3% pay rise over ten years gives ${n.rise10.toFixed(2)} years of today's income instead of 10.</p>
+  <p>Choosing today's dollars takes inflation off as well, so the figure is worth what it would buy today. With a 3% pay rise and 2.5% inflation, ten years add up to ${n.real10.toFixed(2)} years of today's income. The calculator uses the growth rate (1 + pay rise) divided by (1 + inflation), minus 1.</p>
+  <h3>Weekly spending helper</h3>
+  <p>The spending estimate on each bucket adds up the weekly amounts you enter and shows them as a share of your weekly income. It is only a way to find a percentage; you can overwrite it.</p>
+</section>
+
+<section class="card prose" aria-labelledby="compound-h">
+  <h2 id="compound-h">The compound interest calculator</h2>
+  <p>Interest is added once a year. Each year the calculator takes last year's balance, adds the interest rate to it, then adds the money you paid in over the year:</p>
+  <p class="formula">new balance = old balance × (1 + rate) + deposits for the year</p>
+  <p>Money you pay in during a year only starts earning in the following year. Real accounts that add interest daily or monthly, or credit it as you pay in, will earn slightly more.</p>
+  <p>For example, start with $10,000 and pay in $1,000 a month at 5% a year. After year one, $10,000 × 1.05 + $12,000 = ${usd0.format(n.year1.total)}. After ten years the balance is ${usd0.format(n.year10.total)}, made up of $10,000 you started with, ${usd0.format(n.year10.deposits)} you paid in and ${usd0.format(n.year10.interest)} of interest.</p>
+  <p>Limits are 50 years and a 20% rate. Both the interest rate and your deposits are assumed to stay the same every year.</p>
+</section>
+
+<section class="card prose" aria-labelledby="goal-h">
+  <h2 id="goal-h">The savings goal calculator</h2>
+  <p>It works the compound interest calculation backwards. It takes what your starting balance would grow to on its own, subtracts that from your goal, and spreads the remainder across the years using the same yearly compounding, so that the total lands on your goal.</p>
+  <p>For example, to reach $50,000 in 5 years from $5,000 at 4%, you would pay in about ${usd2.format(n.goal.perPeriod)} a month. That is ${usd0.format(n.goal.paidIn)} in total, and the remaining ${usd0.format(n.goal.interest)} of the goal comes from interest.</p>
+  <p>The years-to-reach figure counts whole years: it is the first year in which the balance is at or above your goal.</p>
+</section>
+
+<section class="card prose" aria-labelledby="ignored-h">
+  <h2 id="ignored-h">What the calculators leave out</h2>
+  <ul>
+    <li><strong>Tax.</strong> Enter your pay after tax. Nothing here estimates tax or super.</li>
+    <li><strong>Fees and risk.</strong> Account fees, investment losses and changing interest rates are not modelled. Interest rates are fixed for the whole period.</li>
+    <li><strong>Inflation on goals.</strong> A savings goal stays the same number of dollars. If prices rise, you may need more than the goal you entered.</li>
+    <li><strong>Irregular pay.</strong> Pay is treated as one steady amount. Bonuses, overtime, gaps in work and changes of job are not included.</li>
+    <li><strong>Bill dates.</strong> The pay day plan shows how much to move per pay, not when each bill is due.</li>
+    <li><strong>Exchange rates.</strong> Picking a currency changes how amounts are shown. It does not convert anything.</li>
+    <li><strong>Leap years and calendar quirks.</strong> A year is always 365 days, 52 weeks, 26 fortnights or 12 months.</li>
+  </ul>
+  <p>These are planning tools, not financial advice. For decisions about debt, investing or tax, talk to a qualified adviser.</p>
+</section>
+
+<section class="card prose" aria-labelledby="privacy-h">
+  <h2 id="privacy-h">Where your data goes</h2>
+  <p>Nothing you type is sent to a server. Your budget is kept in your browser's own storage on this device, and the CSV file is created on your device when you press download. Clearing your browser data removes it, so download a CSV if you want a copy to keep.</p>
+  <p><a class="tap" href="/">Back to the budget calculator</a></p>
+</section>`;
+  return shell({
+    title: 'How the figures are worked out | A Budget Calculator',
+    description: 'How A Budget Calculator works out its figures: pay periods, buckets, pay rises, inflation, compound interest and savings goals, plus what the calculators leave out.',
+    path: '/how-it-works/',
+    body,
+  });
+}
+/* ---------- sitemap ---------- */
+
+function sitemap() {
+  const paths = ['/', '/savings-goal/', '/compound-interest/', ...RULES.map((r) => `/${r.slug}/`), '/how-it-works/'];
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${paths.map((p) => `  <url><loc>${SITE}${p}</loc></url>`).join('\n')}
+</urlset>
+`;
+}
+
+/** Every file this script writes, as [relative path, contents]. */
+export function generate() {
+  const template = readFileSync(resolve(root, 'index.html'), 'utf8');
+  const files = RULES.map((r) => [`${r.slug}/index.html`, rulePage(template, r)]);
+  files.push(['how-it-works/index.html', howItWorks()]);
+  // The hand-written pages share the same footer, so keep theirs in step.
+  for (const rel of ['index.html', 'compound-interest/index.html', 'savings-goal/index.html']) {
+    const text = readFileSync(resolve(root, rel), 'utf8');
+    if (!FOOTER_RE.test(text)) throw new Error(`No footer found in ${rel}`);
+    files.push([rel, text.replace(FOOTER_RE, () => footer())]);
+  }
+  files.push(['public/sitemap.xml', sitemap()]);
+  return files;
+}
+
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  for (const [rel, text] of generate()) {
+    mkdirSync(dirname(resolve(root, rel)), { recursive: true });
+    writeFileSync(resolve(root, rel), text);
+    console.log('wrote', rel);
+  }
+}
