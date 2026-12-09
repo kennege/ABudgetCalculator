@@ -4,10 +4,11 @@ import { h, clear, fillCurrencySelect } from '../lib/dom.js';
 import {
   PERIODS, COLUMNS, MAX_CATEGORIES, MAX_NAME_LENGTH, annualIncome, allocation, fillRemaining,
   weeklyEstimatePct, buildRows, parsePercent, parseAmount, cleanName, newId, periodById,
+  sanitizeGrowth, growthActive, splitAmount, round2,
 } from '../lib/budget.js';
 import { PRESETS, SUGGESTIONS } from '../lib/presets.js';
-import { CURRENCIES, currencyForLocale, currencySymbol, formatMoney } from '../lib/currency.js';
-import { buildCsv, CSV_FILENAME } from '../lib/csv.js';
+import { CURRENCIES, currencyForLocale, currencySymbol, formatMoney, currencyDecimals, isSupportedCurrency } from '../lib/currency.js';
+import { buildCsv, importBudget, CSV_FILENAME } from '../lib/csv.js';
 import { loadState, saveState, defaultState } from '../lib/storage.js';
 
 const $ = (id) => document.getElementById(id);
@@ -70,6 +71,42 @@ $('currency').addEventListener('change', (e) => {
   persist();
   renderResults();
 });
+
+/* ---------- inflation and pay rises ---------- */
+
+function renderGrowthControls() {
+  $('payrise').value = state.growth.payRise || '';
+  $('inflation').value = state.growth.inflation || '';
+  const box = clear($('dollars'));
+  for (const [value, label] of [[false, 'Future dollars'], [true, "Today's dollars"]]) {
+    box.append(h('label', {},
+      h('input', { type: 'radio', name: 'dollars', value: String(value), checked: state.growth.real === value }),
+      h('span', { text: label })));
+  }
+  $('growth').open = growthActive(state.growth);
+}
+
+function readGrowth() {
+  state.growth = sanitizeGrowth({
+    payRise: $('payrise').value,
+    inflation: $('inflation').value,
+    real: document.querySelector('input[name=dollars]:checked')?.value === 'true',
+  });
+  persist();
+  renderResults();
+}
+$('growth').addEventListener('input', readGrowth);
+$('growth').addEventListener('change', readGrowth);
+
+function growthNote() {
+  const g = state.growth;
+  if (!growthActive(g)) return 'Over-time figures assume your income stays the same.';
+  const rise = g.payRise > 0 ? `a ${g.payRise}% pay rise each year` : 'no pay rise';
+  const dollars = g.real
+    ? `are shown in today's dollars${g.inflation > 0 ? ` after ${g.inflation}% inflation` : ''}`
+    : 'are shown in future dollars';
+  return `Over-time figures include ${rise} and ${dollars}.`;
+}
 
 /* ---------- presets and categories ---------- */
 
@@ -187,6 +224,7 @@ $('add-form').addEventListener('submit', (e) => {
 
 $('reset').addEventListener('click', () => {
   state = { ...defaultState(state.currency), income: '' };
+  renderGrowthControls();
   estimates.clear();
   openEstimates.clear();
   persist();
@@ -306,6 +344,70 @@ function renderBars(built) {
   $('bars-h').textContent = `Where it goes: ${col.label.toLowerCase()}`;
 }
 
+function planRows() {
+  const pay = parseAmount(state.income);
+  const decimals = currencyDecimals(state.currency);
+  const cats = state.categories.filter((c) => c.pct > 0);
+  const parts = splitAmount(pay, cats.map((c) => c.pct), decimals);
+  const rows = cats.map((c, i) => ({ cat: c, amount: parts[i] }));
+  const assigned = parts.reduce((a, b) => a + b, 0);
+  const left = allocation(state.categories).remaining > 0 ? round2(pay - assigned) : 0;
+  return { pay, rows, left, decimals };
+}
+
+function renderPlan() {
+  const { pay, rows, left, decimals } = planRows();
+  const period = periodById(state.period);
+  const card = $('plan-card');
+  card.hidden = !(pay > 0 && rows.length);
+  if (card.hidden) return;
+  $('plan-intro').textContent = `Each ${period.id} when you are paid ${money(pay)}, move these amounts into separate accounts or envelopes.`;
+  const list = clear($('plan'));
+  for (const { cat, amount } of rows) {
+    const idx = state.categories.indexOf(cat);
+    const link = `/compound-interest/?${new URLSearchParams({ initial: '0', deposit: String(amount), frequency: state.period, currency: state.currency })}`;
+    list.append(h('li', { class: 'plan-row' },
+      h('span', { class: 'swatch', style: `background:${colorFor(idx)}` }),
+      h('span', { class: 'plan-name', text: cat.name || 'Untitled' }),
+      h('span', { class: 'plan-amt', text: money(amount, { decimals }) }),
+      h('a', { class: 'plan-link no-print', href: link, 'aria-label': `See ${cat.name} grow over time`, text: 'Grow it' })));
+  }
+  if (left > 0) {
+    list.append(h('li', { class: 'plan-row muted' },
+      h('span', { class: 'swatch', style: `background:${UNALLOCATED_COLOR}` }),
+      h('span', { class: 'plan-name', text: 'Left in your main account' }),
+      h('span', { class: 'plan-amt', text: money(left, { decimals }) }), h('span')));
+  }
+}
+
+function planText() {
+  const { pay, rows, left, decimals } = planRows();
+  const lines = [`Pay day transfers (${money(pay)} per ${state.period})`];
+  for (const { cat, amount } of rows) lines.push(`${cat.name}: ${money(amount, { decimals })}`);
+  if (left > 0) lines.push(`Left in main account: ${money(left, { decimals })}`);
+  return lines.join('\n');
+}
+
+$('copy-plan').addEventListener('click', async () => {
+  const btn = $('copy-plan');
+  try {
+    await navigator.clipboard.writeText(planText());
+    btn.textContent = 'Copied';
+  } catch {
+    btn.textContent = 'Copy failed';
+  }
+  setTimeout(() => { btn.textContent = 'Copy as text'; }, 1800);
+});
+
+function renderPrintHead() {
+  const period = periodById(state.period);
+  const date = new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(new Date());
+  const head = clear($('print-head'));
+  head.append(
+    h('h1', { text: 'My budget' }),
+    h('p', { text: `Income after tax: ${money(parseAmount(state.income))} ${period.label.toLowerCase()} (${state.currency}). Printed ${date}.` }));
+}
+
 function renderResults() {
   renderAllocation();
   const yearly = annual();
@@ -319,16 +421,21 @@ function renderResults() {
   $('results').hidden = !has;
   $('bars-card').hidden = !has;
   $('download').disabled = !has;
+  $('print').disabled = !has;
+  renderPlan();
+  renderPrintHead();
   if (!has) return;
-  const built = buildRows(state.categories, yearly);
+  const built = buildRows(state.categories, yearly, state.growth);
+  $('growth-note').textContent = growthNote();
   renderTable($('table-short'), COLUMNS.slice(0, 5), built);
   renderTable($('table-long'), COLUMNS.slice(5), built);
   renderBars(built);
 }
 
 $('download').addEventListener('click', () => {
-  const built = buildRows(state.categories, annual());
-  const blob = new Blob(['﻿', buildCsv(built, state.currency)], { type: 'text/csv;charset=utf-8' });
+  const built = buildRows(state.categories, annual(), state.growth);
+  const note = growthActive(state.growth) ? (state.growth.real ? "today's dollars" : 'with pay rises') : '';
+  const blob = new Blob(['\uFEFF', buildCsv(built, state.currency, note)], { type: 'text/csv;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = h('a', { href: url, download: CSV_FILENAME });
   document.body.append(a);
@@ -337,9 +444,42 @@ $('download').addEventListener('click', () => {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 
+$('print').addEventListener('click', () => window.print());
+
+/* ---------- import ---------- */
+
+const MAX_IMPORT_BYTES = 200 * 1024;
+
+function importMessage(text, bad) {
+  const el = $('import-msg');
+  el.textContent = text;
+  el.className = `import-msg no-print${bad ? ' bad' : ''}`;
+}
+
+$('import-btn').addEventListener('click', () => $('import-file').click());
+$('import-file').addEventListener('change', async (e) => {
+  const file = e.target.files?.[0];
+  e.target.value = '';
+  if (!file) return;
+  if (file.size > MAX_IMPORT_BYTES) { importMessage('That file is too large to be a budget from this site.', true); return; }
+  const result = importBudget(await file.text());
+  if (!result.ok) { importMessage(result.error, true); return; }
+  state.categories = result.categories;
+  if (result.currency && isSupportedCurrency(result.currency)) state.currency = result.currency;
+  if (result.annual) state.income = String(round2(result.annual / periodById(state.period).perYear));
+  estimates.clear();
+  openEstimates.clear();
+  persist();
+  renderIncomeControls();
+  renderCategories();
+  renderResults();
+  importMessage(`Imported ${result.categories.length} ${result.categories.length === 1 ? 'bucket' : 'buckets'}${result.annual ? ' and your income' : ''}. Check the pay period above matches how you are paid.`, false);
+});
+
 /* ---------- start ---------- */
 
 renderIncomeControls();
+renderGrowthControls();
 renderPresets();
 renderCategories();
 renderHorizons();

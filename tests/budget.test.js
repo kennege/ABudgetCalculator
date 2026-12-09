@@ -144,3 +144,73 @@ describe('helpers', () => {
     expect(cleanName(undefined)).toBe('');
   });
 });
+
+import { splitAmount, horizonFactor, cumulativeFactor, sanitizeGrowth, growthActive, DEFAULT_GROWTH } from '../src/lib/budget.js';
+
+describe('growth', () => {
+  it('leaves figures unchanged by default', () => {
+    expect(horizonFactor(30)).toBe(30);
+    expect(amountsFor(52000).y30).toBe(1560000);
+  });
+  it('adds up pay rises over time', () => {
+    // 1 + 1.1 + 1.21 = 3.31 years of income after 3 years of 10% rises
+    expect(horizonFactor(3, { payRise: 10, inflation: 0, real: false })).toBeCloseTo(3.31, 6);
+  });
+  it('converts to todays dollars using inflation', () => {
+    const f = horizonFactor(2, { payRise: 0, inflation: 10, real: true });
+    expect(f).toBeCloseTo(1 + 1 / 1.1, 6);
+  });
+  it('treats equal pay rise and inflation as flat in real terms', () => {
+    expect(horizonFactor(10, { payRise: 3, inflation: 3, real: true })).toBeCloseTo(10, 6);
+  });
+  it('ignores inflation when not showing todays dollars', () => {
+    expect(horizonFactor(5, { payRise: 0, inflation: 8, real: false })).toBe(5);
+  });
+  it('does not change per-period columns', () => {
+    const a = amountsFor(52000, 1, { payRise: 10, inflation: 5, real: true });
+    expect(a.week).toBe(1000);
+    expect(a.year).toBe(52000);
+    expect(a.y5).not.toBe(260000);
+  });
+  it('flows through buildRows', () => {
+    const g = { payRise: 5, inflation: 0, real: false };
+    const { rows, totals } = buildRows([{ id: 'a', name: 'A', pct: 100 }], 1000, g);
+    expect(rows[0].amounts.y2).toBeCloseTo(2050, 6);
+    expect(totals.amounts.y2).toBeCloseTo(2050, 6);
+  });
+  it('cumulativeFactor handles zero rate', () => {
+    expect(cumulativeFactor(7, 0)).toBe(7);
+  });
+  it('sanitizes growth settings', () => {
+    expect(sanitizeGrowth({ payRise: '3', inflation: 99, real: 'yes' })).toEqual({ payRise: 3, inflation: 20, real: false });
+    expect(sanitizeGrowth(undefined)).toEqual(DEFAULT_GROWTH);
+    expect(sanitizeGrowth({ payRise: -4, real: true }).payRise).toBe(0);
+  });
+  it('knows when growth is active', () => {
+    expect(growthActive(DEFAULT_GROWTH)).toBe(false);
+    expect(growthActive({ payRise: 1, inflation: 0, real: false })).toBe(true);
+  });
+});
+
+describe('splitAmount', () => {
+  it('adds up exactly even when shares do not divide evenly', () => {
+    const parts = splitAmount(100, [33.33, 33.33, 33.34]);
+    expect(Math.round(parts.reduce((a, b) => a + b, 0) * 100) / 100).toBe(100);
+  });
+  it('hands the spare cent to the largest remainder', () => {
+    expect(splitAmount(1000.01, [50, 50])).toEqual([500.01, 500]);
+  });
+  it('works with whole-unit currencies', () => {
+    const parts = splitAmount(1001, [50, 50], 0);
+    expect(parts.reduce((a, b) => a + b, 0)).toBe(1001);
+    expect(parts.every(Number.isInteger)).toBe(true);
+  });
+  it('only splits the assigned share when under 100%', () => {
+    const parts = splitAmount(1000, [30, 20]);
+    expect(parts).toEqual([300, 200]);
+  });
+  it('handles zero totals and empty lists', () => {
+    expect(splitAmount(0, [50, 50])).toEqual([0, 0]);
+    expect(splitAmount(100, [])).toEqual([]);
+  });
+});

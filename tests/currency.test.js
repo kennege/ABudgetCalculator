@@ -43,3 +43,12 @@ describe('currency detection', () => {
     expect(new Set(CURRENCIES.map((c) => c.code)).size).toBe(CURRENCIES.length);
   });
 });
+
+import { currencyDecimals } from '../src/lib/currency.js';
+describe('currencyDecimals', () => {
+  it('uses the right number of decimals', () => {
+    expect(currencyDecimals('USD')).toBe(2);
+    expect(currencyDecimals('JPY')).toBe(0);
+    expect(currencyDecimals('KRW')).toBe(0);
+  });
+});

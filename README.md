@@ -1,6 +1,6 @@
 # A Budget Calculator
 
-Split your income into buckets by percentage and see what each one adds up to by day, month, year and over 30 years. Includes presets, currency choice, CSV download and a compound interest calculator.
+Split your income into buckets by percentage and see what each one adds up to by day, month, year and over 30 years. Includes presets, currency choice, CSV download and import, inflation and pay-rise settings, pay day transfers, a print view, a savings goal calculator and a compound interest calculator.
 
 There are no accounts and no server. The budget is saved in the visitor's browser (`localStorage`) and nothing is uploaded.
 
@@ -17,7 +17,8 @@ npm run build    # production build into dist/
 
 - `src/lib/` pure logic with unit tests in `tests/`: budget maths, presets, CSV, currency, compound interest, storage
 - `src/pages/` the browser code for each page
-- `index.html`, `compound-interest/index.html` the two pages
+- `index.html`, `savings-goal/index.html`, `compound-interest/index.html` the pages
+- `src/ui/` shared drawing code (the SVG chart)
 - `public/` files copied as-is (logo, social image, sitemap, robots, CNAME, 404)
 
 ## Deploy

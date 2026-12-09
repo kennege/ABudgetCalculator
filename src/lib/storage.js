@@ -1,6 +1,6 @@
 // Keeps the budget in the browser so nothing leaves the visitor's device.
 
-import { PERIODS, MAX_CATEGORIES, cleanName, parseAmount, parsePercent, newId } from './budget.js';
+import { PERIODS, MAX_CATEGORIES, DEFAULT_GROWTH, cleanName, parseAmount, parsePercent, newId, sanitizeGrowth } from './budget.js';
 import { DEFAULT_CURRENCY, isSupportedCurrency } from './currency.js';
 
 export const STORAGE_KEY = 'abc:v2';
@@ -11,6 +11,7 @@ export function defaultState(currency = DEFAULT_CURRENCY) {
     income: '',
     period: 'fortnight',
     currency,
+    growth: { ...DEFAULT_GROWTH },
     categories: [
       { id: newId(), name: 'Needs', pct: 50 },
       { id: newId(), name: 'Wants', pct: 30 },
@@ -33,7 +34,7 @@ export function sanitizeState(raw, fallbackCurrency = DEFAULT_CURRENCY) {
       .filter((c) => c.name)
       .slice(0, MAX_CATEGORIES);
   }
-  return { income, period, currency, categories };
+  return { income, period, currency, categories, growth: sanitizeGrowth(raw.growth) };
 }
 
 export function loadState(storage, fallbackCurrency = DEFAULT_CURRENCY) {

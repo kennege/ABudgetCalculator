@@ -72,3 +72,16 @@ describe('load and save', () => {
     expect(loadCurrency(fakeStorage({ [CURRENCY_KEY]: 'nope' }), 'USD')).toBe('USD');
   });
 });
+
+describe('growth settings', () => {
+  it('defaults to no growth', () => {
+    expect(defaultState().growth).toEqual({ payRise: 0, inflation: 0, real: false });
+  });
+  it('keeps valid settings and cleans bad ones', () => {
+    expect(sanitizeState({ growth: { payRise: 3, inflation: 2.5, real: true } }).growth).toEqual({ payRise: 3, inflation: 2.5, real: true });
+    expect(sanitizeState({ growth: { payRise: 'x', inflation: 500 } }).growth).toEqual({ payRise: 0, inflation: 20, real: false });
+  });
+  it('treats old saved data without growth as no growth', () => {
+    expect(sanitizeState({ income: '100', period: 'week', currency: 'USD', categories: [] }).growth.payRise).toBe(0);
+  });
+});
