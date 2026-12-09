@@ -1,7 +1,7 @@
 import '@fontsource-variable/figtree/wght.css';
 import '../styles/main.css';
 import '../ui/menu.js';
-import { h, clear, fillCurrencySelect } from '../lib/dom.js';
+import { h, clear, fillCurrencySelect } from '../ui/dom.js';
 import { OFFSET_DEFAULTS, compareOffset, describeMonths } from '../lib/offset.js';
 import { CURRENCIES, currencyForLocale, currencySymbol, formatMoney, isSupportedCurrency } from '../lib/currency.js';
 import { loadCurrency, saveCurrency } from '../lib/storage.js';

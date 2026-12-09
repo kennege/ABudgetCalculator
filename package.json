@@ -2,16 +2,17 @@
   "name": "a-budget-calculator",
   "version": "2.0.0",
   "private": true,
-  "description": "Split your income into buckets and see where every dollar goes.",
+  "description": "Free, private money calculators for abudgetcalculator.com: budgets, savings, loans and property.",
   "type": "module",
   "engines": { "node": ">=20" },
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node tools/make-sw.mjs",
-    "preview": "vite preview",
     "pages": "node tools/generate-pages.mjs",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "build": "vite build && node tools/make-sw.mjs",
+    "preview": "vite preview",
+    "check": "npm run pages && npm test && npm run build"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "^5.1.0"
