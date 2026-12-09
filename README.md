@@ -1,0 +1,25 @@
+# A Budget Calculator
+
+Split your income into buckets by percentage and see what each one adds up to by day, month, year and over 30 years. Includes presets, currency choice, CSV download and a compound interest calculator.
+
+There are no accounts and no server. The budget is saved in the visitor's browser (`localStorage`) and nothing is uploaded.
+
+## Develop
+
+```sh
+npm install
+npm run dev      # local dev server
+npm test         # unit tests (Vitest)
+npm run build    # production build into dist/
+```
+
+## Layout
+
+- `src/lib/` pure logic with unit tests in `tests/`: budget maths, presets, CSV, currency, compound interest, storage
+- `src/pages/` the browser code for each page
+- `index.html`, `compound-interest/index.html` the two pages
+- `public/` files copied as-is (logo, social image, sitemap, robots, CNAME, 404)
+
+## Deploy
+
+`.github/workflows/ci.yml` runs the tests and builds on every push and pull request. Pushes to `master` deploy `dist/` to GitHub Pages. In the repository settings under Pages, set the source to "GitHub Actions". The `CNAME` file keeps the custom domain.

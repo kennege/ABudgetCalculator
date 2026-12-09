@@ -1,150 +1,97 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A Budget Calculator | Split your income into buckets</title>
-<meta name="description" content="Split your income into buckets, each with its own purpose. Free budget calculator with savings projections and a compound interest calculator.">
+<title>A Budget Calculator: split your income into buckets</title>
+<meta name="description" content="Free budget calculator. Split your income into buckets by percentage, try presets like 50/30/20, pick your currency and download the result as a CSV.">
+<link rel="canonical" href="https://abudgetcalculator.com/">
 <meta name="theme-color" content="#10243e">
-<meta property="og:title" content="A Budget Calculator">
-<meta property="og:description" content="Split your income into buckets, each with its own purpose.">
 <meta property="og:type" content="website">
-<link rel="icon" href="images/logo.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="styles/site.css">
-<script src="scripts/jquery-3.6.0.js"></script>
-<script src="scripts/jquery.flot.js"></script>
-<script src="scripts/server/Server.js" defer></script>
-<script src="scripts/tools.js" defer></script>
-<script src="scripts/User.js" defer></script>
-<script src="scripts/Cookie.js" defer></script>
-<script src="scripts/jquery.flot.pie.js" defer></script>
-<script src="scripts/income/BW_pairs.js" defer></script>
-<script src="scripts/income/Result.js" defer></script>
-<script src="scripts/income/BW_list.js" defer></script>
-<script src="scripts/income/Tally.js" defer></script>
-<script src="scripts/income/Income.js" defer></script>
-<script src="scripts/income/main.js" defer></script>
+<meta property="og:site_name" content="A Budget Calculator">
+<meta property="og:title" content="A Budget Calculator: split your income into buckets">
+<meta property="og:description" content="Free budget calculator. Split your income into buckets by percentage, try presets like 50/30/20, pick your currency and download the result as a CSV.">
+<meta property="og:url" content="https://abudgetcalculator.com/">
+<meta property="og:image" content="https://abudgetcalculator.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<script type="module" src="/src/pages/budget.js"></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header class="site-header"><div class="wrap">
-  <a class="brand" href="./"><img src="images/logo.svg" alt="">A Budget Calculator</a>
+  <a class="brand" href="/"><img src="/logo.svg" alt="" width="36" height="36">A Budget Calculator</a>
   <nav class="topnav" aria-label="Main">
-    <a href="./" aria-current="page">Create budget</a>
-    <a href="pages/track.html">Track budget</a>
-    <a href="pages/compound_interest.html">Compound interest</a>
-    <a id="logout" style="display:none"><button id="logoutbtn" type="button" class="btn">Log out</button></a>
-    <a id="login" href="pages/login.html">Log in / Sign up</a>
+    <a href="/" aria-current="page">Budget</a>
+    <a href="/compound-interest/">Compound interest</a>
   </nav>
 </div></header>
-<main>
-<div class="wrap">
-  <section class="hero">
-    <h1>Split your pay into buckets.<br>See where every dollar goes.</h1>
-    <p class="lede">Enter your after-tax income, choose a few categories and give each a share. You get a clear budget and projections for what you will spend and save over the next 30 years.</p>
-    <div class="split-demo" aria-hidden="true"><span style="width:45%;background:#257de0"></span><span style="width:20%;background:#00b894"></span><span style="width:15%;background:#f47230"></span><span style="width:10%;background:#f2a600"></span><span style="width:10%;background:#ee7fac"></span></div>
-    <ul class="split-legend" aria-label="Example split">
-      <li><i style="background:#257de0"></i>Basics 45%</li><li><i style="background:#00b894"></i>Retirement 20%</li><li><i style="background:#f47230"></i>Splurge 15%</li><li><i style="background:#f2a600"></i>Travel 10%</li><li><i style="background:#ee7fac"></i>Emergencies 10%</li>
-    </ul>
-  </section>
+<main id="main"><div class="wrap">
 
-  <div id="load_button_div" style="display:none"><div class="actions"><button type="button" class="btn secondary" id="load">Load saved budget</button></div></div>
+<section class="hero">
+  <h1>Split your pay into buckets.</h1>
+  <p class="lede">Decide what share of each pay goes where: needs, wants, savings, giving. This calculator turns those shares into dollar amounts by the day, month and year, and shows what they add up to over 30 years.</p>
+  <ol class="steps">
+    <li>Enter what you take home after tax.</li>
+    <li>Pick a preset or set your own percentages.</li>
+    <li>Read the numbers and download them as a CSV.</li>
+  </ol>
+  <p class="privacy">No accounts and nothing is uploaded. Your budget is saved in this browser only.</p>
+</section>
 
-  <article class="card" id="income_box">
-    <div class="card-head"><span class="step">1</span><h2>Your income</h2></div>
-    <form onsubmit="return false" class="row-fields">
-      <div>
-        <label class="field-label" for="income">Income after tax</label>
-        <div class="money"><input class="set_income" id="income" inputmode="decimal" placeholder="0.00" autocomplete="off"></div>
-      </div>
-      <div>
-        <span class="field-label" id="period-label">How often are you paid this amount?</span>
-        <div class="seg income_period" role="group" aria-labelledby="period-label"><label><input type="checkbox" class="income_ch" id="year"><span>Yearly</span></label><label><input type="checkbox" class="income_ch" id="month"><span>Monthly</span></label><label><input type="checkbox" class="income_ch" id="fortnight" checked><span>Fortnightly</span></label><label><input type="checkbox" class="income_ch" id="week"><span>Weekly</span></label><label><input type="checkbox" class="income_ch" id="day"><span>Daily</span></label></div>
-      </div>
-    </form>
-    <h3 class="summary-line" id="setincome">Your income is set to $0.00</h3>
-    <div id="income_table" style="display:none">
-      <p class="table-title">Your income by period</p>
-      <div class="table-scroll"><table class="mini"><thead><tr><th>Daily</th><th>Weekly</th><th>Fortnightly</th><th>Monthly</th><th>Yearly</th></tr></thead><tbody id="income_t1"></tbody></table></div>
-      <p class="table-title">Your income over time</p>
-      <div class="table-scroll"><table class="mini"><thead><tr><th>2 years</th><th>5 years</th><th>10 years</th><th>20 years</th><th>30 years</th></tr></thead><tbody id="income_t2"></tbody></table></div>
+<noscript><p class="notice">This calculator needs JavaScript to run.</p></noscript>
+
+<section class="card" aria-labelledby="income-h">
+  <h2 id="income-h">Your income</h2>
+  <div class="row-fields">
+    <div>
+      <label class="field-label" for="income">Income after tax</label>
+      <div class="money"><span class="money-symbol" id="income-symbol" aria-hidden="true">$</span><input id="income" inputmode="decimal" placeholder="0.00" autocomplete="off"></div>
     </div>
-    <div class="actions"><button type="button" class="set_income btn" id="done_options">Continue</button></div>
-  </article>
-
-  <article class="card" id="tree_box" style="display:none">
-    <div class="card-head"><span class="step">2</span><h2>Choose your categories</h2><span class="opt">3 to 6 works well, 10 at most</span></div>
-    <ul class="tree" id="l7">
-      <li><label class="chip parent"><input name="bucket" value="Income" type="checkbox"><span>Income</span></label>
-        <ul id="l6">
-          <li class="group"><label class="chip parent"><input name="bucket" value="Savings" type="checkbox"><span>Savings</span></label>
-            <ul id="l4">
-              <li class="group"><label class="chip parent"><input name="bucket" value="Investing" type="checkbox"><span>Investing</span></label><ul id="l1"><li><label class="chip"><input name="bucket" value="Shares" type="checkbox"><span>Shares</span></label></li><li class="add" id="a1"><input name="bucket" id="c1" type="checkbox"><input class="new_box" id="i1" placeholder="+ Add your own" aria-label="Add your own category, press Enter" autocomplete="off"></li></ul></li>
-              <li class="group"><label class="chip parent"><input name="bucket" value="Long-term savings" type="checkbox"><span>Long-term savings</span></label><ul id="l2"><li><label class="chip"><input name="bucket" value="Retirement" type="checkbox"><span>Retirement</span></label><label class="chip"><input name="bucket" value="House Deposit" type="checkbox"><span>House Deposit</span></label><label class="chip"><input name="bucket" value="Emergencies" type="checkbox"><span>Emergencies</span></label></li><li class="add" id="a2"><input name="bucket" id="c2" type="checkbox"><input class="new_box" id="i2" placeholder="+ Add your own" aria-label="Add your own category, press Enter" autocomplete="off"></li></ul></li>
-              <li class="group"><label class="chip parent"><input name="bucket" value="Short-term savings" type="checkbox"><span>Short-term savings</span></label><ul id="l3"><li><label class="chip"><input name="bucket" value="Travel" type="checkbox"><span>Travel</span></label><label class="chip"><input name="bucket" value="New vehicle" type="checkbox"><span>New vehicle</span></label></li><li class="add" id="a3"><input name="bucket" id="c3" type="checkbox"><input class="new_box" id="i3" placeholder="+ Add your own" aria-label="Add your own category, press Enter" autocomplete="off"></li></ul></li>
-              <li class="add" id="a4"><input name="bucket" id="c4" type="checkbox"><input class="new_box" id="i4" placeholder="+ Add your own" aria-label="Add your own category, press Enter" autocomplete="off"></li>
-            </ul>
-          </li>
-          <li class="group"><label class="chip parent"><input name="bucket" value="Spending" type="checkbox" class="spending"><span>Spending</span></label>
-            <ul id="l5"><li><label class="chip"><input name="bucket" value="Basics" type="checkbox" checked><span>Basics</span></label><label class="chip"><input name="bucket" value="Splurge" type="checkbox"><span>Splurge</span></label></li><li class="add" id="a5"><input name="bucket" id="c5" type="checkbox"><input class="new_box" id="i5" placeholder="+ Add your own" aria-label="Add your own category, press Enter" autocomplete="off"></li></ul>
-          </li>
-          <li class="add" id="a6"><input name="bucket" id="c6" type="checkbox"><input class="new_box" id="i6" placeholder="+ Add your own" aria-label="Add your own category, press Enter" autocomplete="off"></li>
-        </ul>
-      </li>
-      <li class="add" id="a7"><input name="bucket" id="c7" type="checkbox"><input class="new_box" id="i7" placeholder="+ Add your own" aria-label="Add your own category, press Enter" autocomplete="off"></li>
-    </ul>
-    <p class="hint">To add your own category, type a name and press Enter.</p>
-    <div class="actions"><button id="chosenbuckets" class="btn" type="button">Continue</button></div>
-  </article>
-
-  <article class="card" id="tally_box" style="display:none">
-    <div class="card-head"><span class="step">3</span><h2>Estimate your spending</h2><span class="opt">Optional</span></div>
-    <p class="tally-intro hint">Not sure what share a category needs? List what you expect to spend in a <b>week</b>, for example food, rent and petrol. The weight is worked out as a fraction of your <b>weekly</b> income.</p>
-    <section id="tally_block" class="tally_block"></section>
-  </article>
-
-  <article class="card" id="bucket_box" style="display:none">
-    <div class="card-head"><span class="step">4</span><h2>Give each category a weight</h2></div>
-    <div class="weights-grid" id="bw_list">
-      <div><ul id="bucketList"></ul></div>
-      <div><div id="pie_chart" style="display:none"></div><div id="pie_legend" class="legend"></div></div>
+    <fieldset class="field">
+      <legend class="field-label">Paid</legend>
+      <div class="seg" id="period"></div>
+    </fieldset>
+    <div>
+      <label class="field-label" for="currency">Currency</label>
+      <select id="currency"></select>
     </div>
-    <div id="done_button" style="display:none"><div class="actions"><button class="btn" id="bucket_button" type="button">Calculate budget</button></div></div>
-  </article>
+  </div>
+</section>
 
-  <article class="card" id="plot_box" style="display:none">
-    <div class="card-head"><h2>Your budget</h2></div>
-    <p class="table-title">By period</p>
-    <div class="table-scroll"><table id="table"><thead><tr><th>Category</th><th>Daily</th><th>Weekly</th><th>Fortnightly</th><th>Monthly</th><th>Yearly</th></tr></thead><tbody id="tbody_1"></tbody><tfoot id="total1"></tfoot></table></div>
-    <p class="table-title">Over time</p>
-    <div class="table-scroll"><table id="table2"><thead><tr><th>Category</th><th>2 years</th><th>5 years</th><th>10 years</th><th>20 years</th><th>30 years</th></tr></thead><tbody id="tbody_2"></tbody><tfoot id="total2"></tfoot></table></div>
-  </article>
+<section class="card" aria-labelledby="cat-h">
+  <div class="card-head"><h2 id="cat-h">Your buckets</h2><button type="button" class="link-btn" id="reset">Reset</button></div>
+  <p class="hint">Start from a preset, then change the names and percentages to suit you.</p>
+  <div class="presets" id="presets" role="group" aria-label="Presets"></div>
+  <ul class="cat-list" id="cat-list"></ul>
+  <form class="add-form" id="add-form" autocomplete="off">
+    <label class="sr-only" for="new-name">New bucket name</label>
+    <input id="new-name" placeholder="Add a bucket, e.g. Holiday" maxlength="40">
+    <button type="submit" class="btn secondary" id="add-btn">Add</button>
+  </form>
+  <div class="chips" id="suggestions" aria-label="Suggested buckets"></div>
+  <div class="alloc" aria-hidden="true"><div class="alloc-bar" id="alloc-bar"></div></div>
+  <p class="alloc-status" id="alloc-status" role="status"></p>
+</section>
 
-  <article class="card" id="plot-container">
-    <div class="card-head"><h2>Projection</h2></div>
-    <p class="hint">Choose a time frame to see how much each category adds up to.</p>
-    <div class="pills" role="group" aria-label="Time frame">
-      <label class="chip"><input class="plot_ch" type="checkbox" id="ch1" name="hours" value="24" title="1/365"><span>Daily</span></label>
-      <label class="chip"><input class="plot_ch" type="checkbox" id="ch2" name="days" value="7" title="1/52"><span>Weekly</span></label>
-      <label class="chip"><input class="plot_ch" type="checkbox" id="ch3" name="days" value="14" title="1/26"><span>Fortnightly</span></label>
-      <label class="chip"><input class="plot_ch" type="checkbox" id="ch4" name="days" value="31" title="1/12"><span>Monthly</span></label>
-      <label class="chip"><input class="plot_ch" type="checkbox" id="ch5" name="months" value="12" title="1" checked><span>Yearly</span></label>
-      <label class="chip"><input class="plot_ch" type="checkbox" id="ch6" name="months" value="24" title="2"><span>2 years</span></label>
-      <label class="chip"><input class="plot_ch" type="checkbox" id="ch7" name="years" value="5" title="5"><span>5 years</span></label>
-      <label class="chip"><input class="plot_ch" type="checkbox" id="ch8" name="years" value="10" title="10"><span>10 years</span></label>
-      <label class="chip"><input class="plot_ch" type="checkbox" id="ch9" name="years" value="20" title="20"><span>20 years</span></label>
-      <label class="chip"><input class="plot_ch" type="checkbox" id="ch10" name="years" value="30" title="30"><span>30 years</span></label>
-    </div>
-    <div id="flotcontainer"></div>
-  </article>
+<section class="card" aria-labelledby="res-h">
+  <div class="card-head"><h2 id="res-h">Your budget</h2><button type="button" class="btn secondary" id="download" disabled>Download CSV</button></div>
+  <p class="notice" id="empty-note">Enter your income above to see your budget.</p>
+  <div id="results" hidden>
+    <h3 class="table-title">By pay period</h3>
+    <div class="table-scroll"><table id="table-short"></table></div>
+    <h3 class="table-title">Over time</h3>
+    <div class="table-scroll"><table id="table-long"></table></div>
+  </div>
+</section>
 
-  <div id="button_div" style="display:none"><div class="actions">
-    <button type="button" class="btn" id="save">Save budget</button>
-    <button type="button" class="btn secondary" id="reset_all">Start over</button>
-  </div></div>
-</div>
-</main>
-<footer class="site-footer"><div class="wrap">A Budget Calculator is a planning tool, not financial advice. Figures are estimates based on what you enter.</div></footer>
+<section class="card" aria-labelledby="bars-h" id="bars-card" hidden>
+  <h2 id="bars-h">Where it goes</h2>
+  <div class="pills" id="horizon" role="radiogroup" aria-label="Time frame"></div>
+  <ul class="bars" id="bars"></ul>
+</section>
+
+</div></main>
+<footer class="site-footer"><div class="wrap">A Budget Calculator is a planning tool, not financial advice. Figures are estimates based on what you enter. Nothing you type leaves your device.</div></footer>
 </body>
 </html>
