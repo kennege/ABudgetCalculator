@@ -43,6 +43,8 @@ function render() {
     stat('Monthly repayment', moneyExact(r.payment)),
     stat('Interest with the offset', money(r.interestWith)),
     stat('Interest without it', money(r.interestWithout)));
+  const link = new URLSearchParams({ loan: r.inputs.loan, rate: r.inputs.rate, years: r.inputs.years, currency });
+  $('to-loan').href = `/loan-repayment-calculator/?${link}`;
   $('summary').textContent = r.inputs.loan <= 0
     ? 'Enter a loan amount to see the result.'
     : r.interestSaved > 0
