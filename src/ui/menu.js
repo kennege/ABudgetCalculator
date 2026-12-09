@@ -1,3 +1,5 @@
+import './pwa.js';
+
 // Behaviour for the Calculators menu: close it on Escape, on a click outside, or when focus leaves it.
 const menu = document.getElementById('calc-menu');
 if (menu) {

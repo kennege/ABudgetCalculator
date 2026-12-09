@@ -7,7 +7,7 @@
   "engines": { "node": ">=20" },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node tools/make-sw.mjs",
     "preview": "vite preview",
     "pages": "node tools/generate-pages.mjs",
     "test": "vitest run",
