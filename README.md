@@ -33,3 +33,14 @@ npm run build    # production build into dist/
 2. Copy an existing calculator folder (for example `loan-repayment-calculator/index.html`) and its script in `src/pages/`, and import `../ui/menu.js` in the script.
 3. Add an entry to `src/content/calculators.js` (path, name, category, one-line summary).
 4. Run `npm run pages`. This rewrites the menu, home page, footer and sitemap on every page. Then `npm test` and `npm run build`; the build picks up the new page from the list.
+
+## Installable app and offline use
+
+The site is a progressive web app (PWA), so browsers can install it and it works offline.
+
+- `public/manifest.webmanifest` tells the browser the app's name, colours, icons and start page. Every page links to it (added by `npm run pages`).
+- `public/icons/` holds the PNG icons made from `logo.svg`: 192 and 512 pixels, a "maskable" 512 with extra margin so Android can crop it to any shape, and a 180 pixel icon for iPhones.
+- `tools/make-sw.mjs` runs after `vite build` and writes `dist/sw.js`, the service worker. It lists every file in the build, stores them on first visit, and serves them when the network is not available. A fingerprint of the build is part of the cache name, so each deploy replaces the old copy automatically.
+- `src/ui/pwa.js` registers the service worker. It only runs in the built site, not in `npm run dev`.
+
+To test offline use, run `npm run build && npm run preview`, open the site, reload once, then switch the browser to offline in DevTools (Network tab).

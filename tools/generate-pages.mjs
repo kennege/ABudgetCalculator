@@ -55,6 +55,15 @@ function header(current) {
 </div></header>`;
 }
 
+// Links every page to the web app manifest and the iPhone icon, which is what lets browsers offer to install the site.
+const PWA_TAGS = '<link rel="manifest" href="/manifest.webmanifest">\n<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">';
+const ICON_LINK = '<link rel="icon" href="/logo.svg" type="image/svg+xml">';
+const withPwaTags = (html) => {
+  if (html.includes('rel="manifest"')) return html;
+  if (!html.includes(ICON_LINK)) throw new Error('No icon link found for the app tags');
+  return html.replace(ICON_LINK, () => `${ICON_LINK}\n${PWA_TAGS}`);
+};
+
 const withHeader = (html, current) => {
   if (!HEADER_RE.test(html)) throw new Error('No header found');
   return html.replace(HEADER_RE, () => header(current));
@@ -361,7 +370,7 @@ export function generate() {
     files.push([rel, withHeader(text, c.path).replace(FOOTER_RE, () => footer())]);
   }
   files.push(['public/sitemap.xml', sitemap()]);
-  return files;
+  return files.map(([rel, text]) => [rel, rel.endsWith('.html') ? withPwaTags(text) : text]);
 }
 
 
