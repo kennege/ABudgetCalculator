@@ -10,6 +10,8 @@ import { projectGrowth } from '../src/lib/compound.js';
 import { requiredDeposit } from '../src/lib/goal.js';
 import { compareOffset, describeMonths } from '../src/lib/offset.js';
 import { estimateBuild } from '../src/lib/homebuild.js';
+import { compareExtra } from '../src/lib/loan.js';
+import { compareRentBuy, RB_DEFAULTS } from '../src/lib/rentbuy.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const usd0 = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
@@ -22,6 +24,8 @@ const FOOTER_LINKS = () => `<nav class="foot-links" aria-label="More">
   <a href="/how-it-works/">How the figures are worked out</a>
   <a href="/mortgage-offset-calculator/">Mortgage offset calculator</a>
   <a href="/home-build-cost-calculator/">Home build cost calculator</a>
+  <a href="/loan-repayment-calculator/">Loan repayment calculator</a>
+  <a href="/rent-vs-buy-calculator/">Rent vs buy calculator</a>
 ${RULES.map((r) => `  <a href="/${r.slug}/">${esc(r.preset.name)} calculator</a>`).join('\n')}
 </nav>`;
 const DISCLAIMER = 'A Budget Calculator is a planning tool, not financial advice. Figures are estimates based on what you enter. Nothing you type leaves your device.';
@@ -81,7 +85,7 @@ function rulePage(template, rule) {
   out = replaceOnce(out, '<meta property="og:title" content="A Budget Calculator: split your income into buckets">', `<meta property="og:title" content="${esc(rule.title)} | A Budget Calculator">`, 'og:title');
   out = replaceOnce(out, '<meta property="og:description" content="Free budget calculator. Split your income into buckets by percentage, try presets like 50/30/20, pick your currency and download the result as a CSV.">', `<meta property="og:description" content="${esc(rule.description)}">`, 'og:description');
   out = replaceOnce(out, '<meta property="og:url" content="https://abudgetcalculator.com/">', `<meta property="og:url" content="${url}">`, 'og:url');
-  out = replaceOnce(out, '<a href="/" aria-current="page">Budget</a>', '<a href="/" aria-current="page">Budget</a>', 'nav');
+  out = replaceOnce(out, '<a href="/" aria-current="page">Personal Budget</a>', '<a href="/" aria-current="page">Personal Budget</a>', 'nav');
   out = replaceOnce(out, '<body>', `<body data-preset="${rule.presetId}">`, 'body');
   const hero = out.match(/<section class="hero">[\s\S]*?<\/section>/);
   if (!hero) throw new Error('Template changed: hero not found');
@@ -123,11 +127,13 @@ function shell({ title, description, path, body }) {
 <header class="site-header"><div class="wrap">
   <a class="brand" href="/"><img src="/logo.svg" alt="" width="36" height="36">A Budget Calculator</a>
   <nav class="topnav" aria-label="Main">
-    <a href="/">Budget</a>
+    <a href="/">Personal Budget</a>
     <a href="/savings-goal/">Savings goal</a>
     <a href="/compound-interest/">Compound interest</a>
     <a href="/mortgage-offset-calculator/">Mortgage offset</a>
     <a href="/home-build-cost-calculator/">Home build cost</a>
+    <a href="/loan-repayment-calculator/">Loan repayment</a>
+    <a href="/rent-vs-buy-calculator/">Rent vs buy</a>
   </nav>
 </div></header>
 <main id="main"><div class="wrap">
@@ -155,6 +161,8 @@ function howItWorks() {
   const n = howItWorksNumbers();
   const o = compareOffset({ loan: 500000, rate: 6, years: 30, offset: 50000, monthlyAdd: 0 });
   const b = estimateBuild({ area: 180, rate: 3200, contingency: 10 });
+  const l = compareExtra({ loan: 400000, rate: 6, years: 30, frequency: 'month', extra: 200 });
+  const rb = compareRentBuy(RB_DEFAULTS);
   const body = `<section class="hero">
   <h1>How the figures are worked out</h1>
   <p class="lede">Every number on this site comes from a few plain rules. This page lists them, with examples, and says what the calculators leave out.</p>
@@ -211,11 +219,23 @@ function howItWorks() {
   <p>The starting figures for the other costs are placeholders, not prices. Replace them with quotes for your own site.</p>
 </section>
 
+<section class="card prose" aria-labelledby="loan-h">
+  <h2 id="loan-h">The loan repayment calculator</h2>
+  <p>The standard repayment is the usual loan formula, using the yearly rate divided by the number of payments a year (12, 26 or 52). Each period, interest is charged on the balance, then your repayment plus any extra comes off it. The loan ends in the first period the balance reaches zero.</p>
+  <p>For example, a ${usd0.format(400000)} loan at 6% over 30 years has a repayment of ${usd2.format(l.repayment)} a month. Paying ${usd0.format(200)} extra each month ends the loan in ${describeMonths(l.monthsExtra)} instead of ${describeMonths(l.monthsPlain)}, and saves ${usd0.format(l.interestSaved)} in interest.</p>
+</section>
+
+<section class="card prose" aria-labelledby="rb-h">
+  <h2 id="rb-h">The rent vs buy calculator</h2>
+  <p>Both paths start with the same cash. Buying spends the deposit and buying costs, then pays the mortgage and running costs each month. Renting invests that starting cash, then each month invests the difference between the cost of owning and the rent, or draws down if rent is higher. Growth and returns are compounded monthly from the yearly rates.</p>
+  <p>At the end, buying is worth the home's value less selling costs less the loan still owing, and renting is worth the investments. With the placeholder figures on the page (${usd0.format(800000)} home, 20% deposit, 6% loan, ${usd0.format(3000)} rent, ten years), buying ends ${usd0.format(Math.abs(rb.ahead))} ${rb.ahead >= 0 ? 'ahead' : 'behind'}. That result depends heavily on the growth and return rates you choose, which are guesses.</p>
+</section>
+
 <section class="card prose" aria-labelledby="ignored-h">
   <h2 id="ignored-h">What the calculators leave out</h2>
   <ul>
     <li><strong>Tax.</strong> Enter your pay after tax. Nothing here estimates tax or super.</li>
-    <li><strong>Loan fees and rate changes.</strong> The mortgage offset calculator uses one fixed rate and ignores fees.</li>
+    <li><strong>Loan fees and rate changes.</strong> The loan, offset and rent vs buy calculators use one fixed rate and ignore fees.</li>
     <li><strong>Fees and risk.</strong> Account fees, investment losses and changing interest rates are not modelled. Interest rates are fixed for the whole period.</li>
     <li><strong>Inflation on goals.</strong> A savings goal stays the same number of dollars. If prices rise, you may need more than the goal you entered.</li>
     <li><strong>Irregular pay.</strong> Pay is treated as one steady amount. Bonuses, overtime, gaps in work and changes of job are not included.</li>
@@ -241,7 +261,7 @@ function howItWorks() {
 /* ---------- sitemap ---------- */
 
 function sitemap() {
-  const paths = ['/', '/savings-goal/', '/compound-interest/', '/mortgage-offset-calculator/', '/home-build-cost-calculator/', ...RULES.map((r) => `/${r.slug}/`), '/how-it-works/'];
+  const paths = ['/', '/savings-goal/', '/compound-interest/', '/mortgage-offset-calculator/', '/home-build-cost-calculator/', '/loan-repayment-calculator/', '/rent-vs-buy-calculator/', ...RULES.map((r) => `/${r.slug}/`), '/how-it-works/'];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${paths.map((p) => `  <url><loc>${SITE}${p}</loc></url>`).join('\n')}
@@ -255,7 +275,7 @@ export function generate() {
   const files = RULES.map((r) => [`${r.slug}/index.html`, rulePage(template, r)]);
   files.push(['how-it-works/index.html', howItWorks()]);
   // The hand-written pages share the same footer, so keep theirs in step.
-  for (const rel of ['index.html', 'compound-interest/index.html', 'savings-goal/index.html', 'mortgage-offset-calculator/index.html', 'home-build-cost-calculator/index.html']) {
+  for (const rel of ['index.html', 'compound-interest/index.html', 'savings-goal/index.html', 'mortgage-offset-calculator/index.html', 'home-build-cost-calculator/index.html', 'loan-repayment-calculator/index.html', 'rent-vs-buy-calculator/index.html']) {
     const text = readFileSync(resolve(root, rel), 'utf8');
     if (!FOOTER_RE.test(text)) throw new Error(`No footer found in ${rel}`);
     files.push([rel, text.replace(FOOTER_RE, () => footer())]);
