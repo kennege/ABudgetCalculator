@@ -95,33 +95,41 @@
     <button type="button" class="btn" id="use-example">Try it with this income</button>
   </div>
   <div id="results" hidden>
-    <h3 class="table-title">By pay period</h3>
-    <div class="table-scroll"><table id="table-short"></table></div>
-    <h3 class="table-title">Over time</h3>
-    <div class="table-scroll"><table id="table-long"></table></div>
-    <p class="hint" id="growth-note"></p>
-    <details class="adv no-print" id="growth">
-      <summary>Inflation and pay rises (optional)</summary>
-      <p class="hint">The over-time figures assume your income stays the same. Add a yearly pay rise and inflation to make them more realistic. Typical inflation is 2% to 3%.</p>
-      <div class="field-grid compact">
-        <div><label class="field-label" for="payrise">Pay rise each year (%)</label><input id="payrise" inputmode="decimal" placeholder="0"></div>
-        <div><label class="field-label" for="inflation">Inflation each year (%)</label><input id="inflation" inputmode="decimal" placeholder="0"></div>
-        <fieldset class="field"><legend class="field-label">Show over-time figures in</legend><div class="seg" id="dollars"></div></fieldset>
-      </div>
-    </details>
+    <div class="seg view-switch no-print" id="view" role="radiogroup" aria-label="What to show"></div>
+
+    <div class="view-panel" id="panel-table">
+      <div class="table-scroll"><table id="table-main"></table></div>
+      <details class="adv no-print" id="more">
+        <summary>Daily, weekly and long-term figures</summary>
+        <h3 class="table-title">By pay period</h3>
+        <div class="table-scroll"><table id="table-short"></table></div>
+        <h3 class="table-title">Over time</h3>
+        <div class="table-scroll"><table id="table-long"></table></div>
+        <p class="hint" id="growth-note"></p>
+      </details>
+      <details class="adv no-print" id="growth">
+        <summary>Inflation and pay rises (optional)</summary>
+        <p class="hint">The over-time figures assume your income stays the same. Add a yearly pay rise and inflation to make them more realistic. Typical inflation is 2% to 3%.</p>
+        <div class="field-grid compact">
+          <div><label class="field-label" for="payrise">Pay rise each year (%)</label><input id="payrise" inputmode="decimal" placeholder="0"></div>
+          <div><label class="field-label" for="inflation">Inflation each year (%)</label><input id="inflation" inputmode="decimal" placeholder="0"></div>
+          <fieldset class="field"><legend class="field-label">Show over-time figures in</legend><div class="seg" id="dollars"></div></fieldset>
+        </div>
+      </details>
+    </div>
+
+    <div class="view-panel" id="panel-plan" hidden>
+      <div class="card-head"><h3 id="plan-h">Pay day transfers</h3><button type="button" class="btn secondary no-print" id="copy-plan">Copy as text</button></div>
+      <p class="hint" id="plan-intro"></p>
+      <ul class="plan" id="plan"></ul>
+    </div>
+
+    <div class="view-panel no-print" id="panel-chart" hidden>
+      <h3 id="bars-h">Where it goes</h3>
+      <div class="pills" id="horizon" role="radiogroup" aria-label="Time frame"></div>
+      <ul class="bars" id="bars"></ul>
+    </div>
   </div>
-</section>
-
-<section class="card" id="plan-card" aria-labelledby="plan-h" hidden>
-  <div class="card-head"><h2 id="plan-h">Pay day transfers</h2><button type="button" class="btn secondary no-print" id="copy-plan">Copy as text</button></div>
-  <p class="hint" id="plan-intro"></p>
-  <ul class="plan" id="plan"></ul>
-</section>
-
-<section class="card no-print" aria-labelledby="bars-h" id="bars-card" hidden>
-  <h2 id="bars-h">Where it goes</h2>
-  <div class="pills" id="horizon" role="radiogroup" aria-label="Time frame"></div>
-  <ul class="bars" id="bars"></ul>
 </section>
 
 </div></main>
