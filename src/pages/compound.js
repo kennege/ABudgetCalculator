@@ -1,11 +1,10 @@
 import '@fontsource-variable/figtree/wght.css';
 import '../styles/main.css';
 import '../ui/menu.js';
-import { h, clear, fillCurrencySelect } from '../lib/dom.js';
+import { h, clear, fillCurrencySelect } from '../ui/dom.js';
 import { FREQUENCIES, DEFAULTS, projectGrowth, normalizeInputs } from '../lib/compound.js';
-import { CURRENCIES, currencyForLocale, currencySymbol, formatMoney } from '../lib/currency.js';
+import { CURRENCIES, currencyForLocale, currencySymbol, formatMoney, isSupportedCurrency } from '../lib/currency.js';
 import { stackedBarChart } from '../ui/stackedChart.js';
-import { isSupportedCurrency } from '../lib/currency.js';
 import { loadCurrency, saveCurrency } from '../lib/storage.js';
 
 const $ = (id) => document.getElementById(id);

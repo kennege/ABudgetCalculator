@@ -1,4 +1,5 @@
-// Generates the static content pages (budget-rule pages and "How it works") and the sitemap.
+// Generates the home page, the budget-method pages and "How it works" in site/, keeps the header,
+// footer and app tags the same on every calculator page, and writes public/sitemap.xml.
 // Run with `npm run pages`. A unit test fails if the committed files are out of date.
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -357,14 +358,14 @@ ${paths.map((p) => `  <url><loc>${SITE}${p}</loc></url>`).join('\n')}
 
 /** Every file this script writes, as [relative path, contents]. */
 export function generate() {
-  const budgetRel = 'personal-budget-calculator/index.html';
+  const budgetRel = 'site/personal-budget-calculator/index.html';
   const template = withHeader(readFileSync(resolve(root, budgetRel), 'utf8'), BUDGET_PATH);
-  const files = RULES.map((r) => [`${r.slug}/index.html`, withHeader(rulePage(template, r), BUDGET_PATH)]);
-  files.push(['how-it-works/index.html', howItWorks()]);
-  files.push(['index.html', homePage()]);
+  const files = RULES.map((r) => [`site/${r.slug}/index.html`, withHeader(rulePage(template, r), BUDGET_PATH)]);
+  files.push(['site/how-it-works/index.html', howItWorks()]);
+  files.push(['site/index.html', homePage()]);
   // The hand-written calculator pages share the same header and footer, so keep theirs in step.
   for (const c of CALCULATORS) {
-    const rel = `${c.path.replace(/^\//, '')}index.html`;
+    const rel = `site${c.path}index.html`;
     const text = readFileSync(resolve(root, rel), 'utf8');
     if (!FOOTER_RE.test(text)) throw new Error(`No footer found in ${rel}`);
     files.push([rel, withHeader(text, c.path).replace(FOOTER_RE, () => footer())]);

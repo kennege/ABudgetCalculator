@@ -1,4 +1,4 @@
-import { clear } from '../lib/dom.js';
+import { clear } from './dom.js';
 import { niceTicks, shortNumber, labelYears } from '../lib/chart.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';

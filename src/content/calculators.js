@@ -1,5 +1,5 @@
 // The list of calculators. Adding an entry here puts it in the Calculators menu, on the home
-// page, in the footer and in the sitemap. See README for the other steps (page, script, tests).
+// page, in the footer and in the sitemap. See "Adding a calculator" in README.md for the other steps.
 
 export const CATEGORIES = [
   { id: 'budget', name: 'Budgeting', blurb: 'Decide where your pay goes.' },

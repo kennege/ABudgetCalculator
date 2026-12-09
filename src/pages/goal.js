@@ -1,7 +1,7 @@
 import '@fontsource-variable/figtree/wght.css';
 import '../styles/main.css';
 import '../ui/menu.js';
-import { h, clear, fillCurrencySelect } from '../lib/dom.js';
+import { h, clear, fillCurrencySelect } from '../ui/dom.js';
 import { FREQUENCIES, normalizeInputs, projectGrowth } from '../lib/compound.js';
 import { GOAL_DEFAULTS, requiredDeposit, yearsToReach } from '../lib/goal.js';
 import { annualIncome, periodById, round2 } from '../lib/budget.js';

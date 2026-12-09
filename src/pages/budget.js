@@ -1,7 +1,7 @@
 import '@fontsource-variable/figtree/wght.css';
 import '../styles/main.css';
 import '../ui/menu.js';
-import { h, clear, fillCurrencySelect } from '../lib/dom.js';
+import { h, clear, fillCurrencySelect } from '../ui/dom.js';
 import {
   PERIODS, COLUMNS, MAX_CATEGORIES, MAX_NAME_LENGTH, annualIncome, allocation, fillRemaining,
   weeklyEstimatePct, buildRows, parsePercent, parseAmount, cleanName, newId, periodById,

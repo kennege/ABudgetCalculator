@@ -27,7 +27,7 @@ describe('generated pages', () => {
   });
 
   it('shows worked examples that add up to the example income', () => {
-    const page = readFileSync(resolve(root, '50-30-20-budget-calculator/index.html'), 'utf8');
+    const page = readFileSync(resolve(root, 'site/50-30-20-budget-calculator/index.html'), 'utf8');
     expect(page).toContain('$2,000.00');
     expect(page).toContain('$1,200.00');
     expect(page).toContain('$800.00');
@@ -55,7 +55,7 @@ describe('example income', () => {
 describe('calculators list', () => {
   const read = (rel) => readFileSync(resolve(root, rel), 'utf8');
   const sitemap = read('public/sitemap.xml');
-  const home = read('index.html');
+  const home = read('site/index.html');
 
   it('has unique paths, a known category, a page and a summary for each calculator', async () => {
     const { CALCULATORS, CATEGORIES } = await import('../src/content/calculators.js');
@@ -63,7 +63,7 @@ describe('calculators list', () => {
     for (const c of CALCULATORS) {
       expect(CATEGORIES.map((k) => k.id)).toContain(c.category);
       expect(c.summary.length).toBeGreaterThan(20);
-      expect(() => read(`${c.path.slice(1)}index.html`)).not.toThrow();
+      expect(() => read(`site${c.path}index.html`)).not.toThrow();
     }
   });
 
@@ -84,7 +84,7 @@ describe('calculators list', () => {
     const { CALCULATORS } = await import('../src/content/calculators.js');
     expect(home.match(/<header[\s\S]*?<\/header>/)[0]).not.toContain('aria-current');
     for (const c of CALCULATORS) {
-      const header = read(`${c.path.slice(1)}index.html`).match(/<header[\s\S]*?<\/header>/)[0];
+      const header = read(`site${c.path}index.html`).match(/<header[\s\S]*?<\/header>/)[0];
       expect(header.match(/aria-current="page"/g)).toHaveLength(1);
       expect(header).toContain(`<a href="${c.path}" aria-current="page">`);
       expect(header).toContain('menu-btn current');
