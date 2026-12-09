@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home Build Cost Calculator: estimate the full cost of building a house | A Budget Calculator</title>
+<meta name="description" content="Free home build cost estimator. Add floor area, build rate or a builder quote, then site works, approvals, services, landscaping, finance and a contingency to see the total.">
+<link rel="canonical" href="https://abudgetcalculator.com/home-build-cost-calculator/">
+<meta name="theme-color" content="#10243e">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="A Budget Calculator">
+<meta property="og:title" content="Home Build Cost Calculator: estimate the full cost of building a house | A Budget Calculator">
+<meta property="og:description" content="Free home build cost estimator. Add floor area, build rate or a builder quote, then site works, approvals, services, landscaping, finance and a contingency to see the total.">
+<meta property="og:url" content="https://abudgetcalculator.com/home-build-cost-calculator/">
+<meta property="og:image" content="https://abudgetcalculator.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<script type="module" src="/src/pages/homebuild.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap">
+  <a class="brand" href="/"><img src="/logo.svg" alt="" width="36" height="36">A Budget Calculator</a>
+  <nav class="topnav" aria-label="Main">
+    <a href="/">Budget</a>
+    <a href="/savings-goal/">Savings goal</a>
+    <a href="/compound-interest/">Compound interest</a>
+    <a href="/mortgage-offset-calculator/">Mortgage offset</a>
+    <a href="/home-build-cost-calculator/" aria-current="page">Home build cost</a>
+  </nav>
+</div></header>
+<main id="main"><div class="wrap">
+
+<section class="hero">
+  <h1>Home build cost calculator</h1>
+  <p class="lede">A builder's quote is only part of what it costs to build. Add the rest, such as site works, approvals, connections and landscaping, so the budget you plan around is the real one.</p>
+  <p class="privacy">No accounts and nothing is uploaded. Your numbers stay in this browser.</p>
+</section>
+
+<section class="card" aria-labelledby="in-h">
+  <h2 id="in-h">The build</h2>
+  <form id="form" class="field-grid" onsubmit="return false">
+    <div><label class="field-label" for="area">Floor area <span class="hint">(m²)</span></label><input id="area" inputmode="decimal" placeholder="180"></div>
+    <div><label class="field-label" for="rate">Build cost per m²</label><div class="money"><span class="money-symbol" id="sym1" aria-hidden="true">$</span><input id="rate" inputmode="decimal" placeholder="3200"></div></div>
+    <div><label class="field-label" for="quote">Builder's quote <span class="hint">(optional, replaces the two above)</span></label><div class="money"><span class="money-symbol" id="sym2" aria-hidden="true">$</span><input id="quote" inputmode="decimal" placeholder="0"></div></div>
+    <div><label class="field-label" for="contingency">Contingency (%) <span class="hint">(0 to 50)</span></label><input id="contingency" inputmode="decimal" placeholder="10"></div>
+    <div><label class="field-label" for="currency">Currency</label><select id="currency"></select></div>
+  </form>
+  <h3>Costs outside the build</h3>
+  <p class="hint">The starting figures are placeholders, not prices. Replace each one with a quote or your own research for your site and area.</p>
+  <div id="lines" class="field-grid"></div>
+</section>
+
+<section class="card" aria-labelledby="out-h">
+  <h2 id="out-h">Your estimate</h2>
+  <dl class="stats" id="stats"></dl>
+  <div class="table-scroll"><table id="table"></table></div>
+  <p class="no-print"><a class="btn secondary" href="/templates/home-build-budget-template.xlsx" download>Download the budget spreadsheet</a></p>
+  <p class="hint">This is a planning tool, not a quote. Costs vary a great deal with the site, the design, the finish and the year. Get written quotes before you commit.</p>
+</section>
+
+<section class="card prose no-print" aria-labelledby="about-h">
+  <h2 id="about-h">Costs people forget when budgeting a build</h2>
+  <ul>
+    <li><strong>Everything outside the contract.</strong> Many builders quote the house only. Driveways, landscaping, fencing, blinds, light fittings and the connections to the street are often extra.</li>
+    <li><strong>Site conditions.</strong> Slopes, rock, poor soil, trees to remove and access for trucks can add a lot. Soil and survey reports before you sign help to avoid surprises.</li>
+    <li><strong>Approvals and reports.</strong> Development applications, construction certificates, certifier fees and, in some areas, bushfire or flood reports and levies.</li>
+    <li><strong>Services.</strong> Water, sewer or septic, power and internet. On a block without services these can run to tens of thousands.</li>
+    <li><strong>Finance while you build.</strong> Interest on progress payments, valuation fees and insurance. Rent or a second set of housing costs during the build, too.</li>
+    <li><strong>A contingency.</strong> Ten percent is a common starting point. Hold more if the site is difficult or the design is not finished.</li>
+  </ul>
+  <p>Not sure where to start? Collect two or three quotes, enter the cheapest sensible one above, and compare the total with what you can afford. The <a href="/savings-goal/">savings goal calculator</a> shows what you would need to put aside, and the <a href="/mortgage-offset-calculator/">mortgage offset calculator</a> shows what an offset could save once you borrow.</p>
+</section>
+
+</div></main>
+<footer class="site-footer"><div class="wrap"><nav class="foot-links" aria-label="More">
+  <a href="/how-it-works/">How the figures are worked out</a>
+  <a href="/mortgage-offset-calculator/">Mortgage offset calculator</a>
+  <a href="/home-build-cost-calculator/">Home build cost calculator</a>
+  <a href="/50-30-20-budget-calculator/">50/30/20 calculator</a>
+  <a href="/70-20-10-budget-calculator/">70/20/10 calculator</a>
+  <a href="/pay-yourself-first-budget-calculator/">Save first calculator</a>
+  <a href="/six-jars-budget-calculator/">Six jars calculator</a>
+</nav>
+A Budget Calculator is a planning tool, not financial advice. Figures are estimates based on what you enter. Nothing you type leaves your device.</div></footer>
+</body>
+</html>

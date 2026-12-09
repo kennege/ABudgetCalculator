@@ -8,6 +8,8 @@ import { RULES, RULES_BY_PRESET, SITE, EXAMPLE_NOTE } from '../src/content/rules
 import { splitAmount, horizonFactor } from '../src/lib/budget.js';
 import { projectGrowth } from '../src/lib/compound.js';
 import { requiredDeposit } from '../src/lib/goal.js';
+import { compareOffset, describeMonths } from '../src/lib/offset.js';
+import { estimateBuild } from '../src/lib/homebuild.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const usd0 = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
@@ -18,6 +20,8 @@ export const EXAMPLE_MONTHLY = 4000;
 
 const FOOTER_LINKS = () => `<nav class="foot-links" aria-label="More">
   <a href="/how-it-works/">How the figures are worked out</a>
+  <a href="/mortgage-offset-calculator/">Mortgage offset calculator</a>
+  <a href="/home-build-cost-calculator/">Home build cost calculator</a>
 ${RULES.map((r) => `  <a href="/${r.slug}/">${esc(r.preset.name)} calculator</a>`).join('\n')}
 </nav>`;
 const DISCLAIMER = 'A Budget Calculator is a planning tool, not financial advice. Figures are estimates based on what you enter. Nothing you type leaves your device.';
@@ -122,6 +126,8 @@ function shell({ title, description, path, body }) {
     <a href="/">Budget</a>
     <a href="/savings-goal/">Savings goal</a>
     <a href="/compound-interest/">Compound interest</a>
+    <a href="/mortgage-offset-calculator/">Mortgage offset</a>
+    <a href="/home-build-cost-calculator/">Home build cost</a>
   </nav>
 </div></header>
 <main id="main"><div class="wrap">
@@ -147,6 +153,8 @@ export function howItWorksNumbers() {
 
 function howItWorks() {
   const n = howItWorksNumbers();
+  const o = compareOffset({ loan: 500000, rate: 6, years: 30, offset: 50000, monthlyAdd: 0 });
+  const b = estimateBuild({ area: 180, rate: 3200, contingency: 10 });
   const body = `<section class="hero">
   <h1>How the figures are worked out</h1>
   <p class="lede">Every number on this site comes from a few plain rules. This page lists them, with examples, and says what the calculators leave out.</p>
@@ -189,10 +197,25 @@ function howItWorks() {
   <p>The years-to-reach figure counts whole years: it is the first year in which the balance is at or above your goal.</p>
 </section>
 
+<section class="card prose" aria-labelledby="offset-h">
+  <h2 id="offset-h">The mortgage offset calculator</h2>
+  <p>Each month, interest is charged on the loan balance minus the offset balance, at one twelfth of the yearly rate. The repayment is held at the normal amount for the loan with no offset, so the offset shows up as a loan that finishes sooner.</p>
+  <p>For example, a ${usd0.format(500000)} loan at 6% over 30 years has a repayment of ${usd2.format(o.payment)} a month. With ${usd0.format(50000)} sitting in the offset, the loan ends in ${describeMonths(o.monthsWith)} instead of ${describeMonths(o.monthsWithout)}, and interest falls by ${usd0.format(o.interestSaved)}.</p>
+  <p>Lenders usually work interest out daily and may change the rate, so your own loan will differ a little. The calculator leaves out fees, rate changes and tax.</p>
+</section>
+
+<section class="card prose" aria-labelledby="build-h">
+  <h2 id="build-h">The home build cost calculator</h2>
+  <p>The estimate adds the construction cost to six other costs you enter, then adds a contingency as a percentage of that subtotal. Construction is floor area times the cost per square metre, or a builder's quote if you enter one.</p>
+  <p>For example, 180 m² at $3,200 a square metre is ${usd0.format(b.items[0].amount)}. With the placeholder figures for the other costs the subtotal is ${usd0.format(b.subtotal)}, a 10% contingency adds ${usd0.format(b.contingency)}, and the total is ${usd0.format(b.total)}.</p>
+  <p>The starting figures for the other costs are placeholders, not prices. Replace them with quotes for your own site.</p>
+</section>
+
 <section class="card prose" aria-labelledby="ignored-h">
   <h2 id="ignored-h">What the calculators leave out</h2>
   <ul>
     <li><strong>Tax.</strong> Enter your pay after tax. Nothing here estimates tax or super.</li>
+    <li><strong>Loan fees and rate changes.</strong> The mortgage offset calculator uses one fixed rate and ignores fees.</li>
     <li><strong>Fees and risk.</strong> Account fees, investment losses and changing interest rates are not modelled. Interest rates are fixed for the whole period.</li>
     <li><strong>Inflation on goals.</strong> A savings goal stays the same number of dollars. If prices rise, you may need more than the goal you entered.</li>
     <li><strong>Irregular pay.</strong> Pay is treated as one steady amount. Bonuses, overtime, gaps in work and changes of job are not included.</li>
@@ -218,7 +241,7 @@ function howItWorks() {
 /* ---------- sitemap ---------- */
 
 function sitemap() {
-  const paths = ['/', '/savings-goal/', '/compound-interest/', ...RULES.map((r) => `/${r.slug}/`), '/how-it-works/'];
+  const paths = ['/', '/savings-goal/', '/compound-interest/', '/mortgage-offset-calculator/', '/home-build-cost-calculator/', ...RULES.map((r) => `/${r.slug}/`), '/how-it-works/'];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${paths.map((p) => `  <url><loc>${SITE}${p}</loc></url>`).join('\n')}
@@ -232,7 +255,7 @@ export function generate() {
   const files = RULES.map((r) => [`${r.slug}/index.html`, rulePage(template, r)]);
   files.push(['how-it-works/index.html', howItWorks()]);
   // The hand-written pages share the same footer, so keep theirs in step.
-  for (const rel of ['index.html', 'compound-interest/index.html', 'savings-goal/index.html']) {
+  for (const rel of ['index.html', 'compound-interest/index.html', 'savings-goal/index.html', 'mortgage-offset-calculator/index.html', 'home-build-cost-calculator/index.html']) {
     const text = readFileSync(resolve(root, rel), 'utf8');
     if (!FOOTER_RE.test(text)) throw new Error(`No footer found in ${rel}`);
     files.push([rel, text.replace(FOOTER_RE, () => footer())]);

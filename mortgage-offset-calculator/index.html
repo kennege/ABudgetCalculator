@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mortgage Offset Calculator: how much interest will an offset save? | A Budget Calculator</title>
+<meta name="description" content="Free mortgage offset calculator. Enter your loan, rate, term and offset balance to see the interest you would save, how much sooner the loan ends, and a year-by-year comparison.">
+<link rel="canonical" href="https://abudgetcalculator.com/mortgage-offset-calculator/">
+<meta name="theme-color" content="#10243e">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="A Budget Calculator">
+<meta property="og:title" content="Mortgage Offset Calculator: how much interest will an offset save? | A Budget Calculator">
+<meta property="og:description" content="Free mortgage offset calculator. Enter your loan, rate, term and offset balance to see the interest you would save, how much sooner the loan ends, and a year-by-year comparison.">
+<meta property="og:url" content="https://abudgetcalculator.com/mortgage-offset-calculator/">
+<meta property="og:image" content="https://abudgetcalculator.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<script type="module" src="/src/pages/offset.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap">
+  <a class="brand" href="/"><img src="/logo.svg" alt="" width="36" height="36">A Budget Calculator</a>
+  <nav class="topnav" aria-label="Main">
+    <a href="/">Budget</a>
+    <a href="/savings-goal/">Savings goal</a>
+    <a href="/compound-interest/">Compound interest</a>
+    <a href="/mortgage-offset-calculator/" aria-current="page">Mortgage offset</a>
+    <a href="/home-build-cost-calculator/">Home build cost</a>
+  </nav>
+</div></header>
+<main id="main"><div class="wrap">
+
+<section class="hero">
+  <h1>Mortgage offset calculator</h1>
+  <p class="lede">An offset account cuts the interest you pay by treating the cash in it as if it were paid against the loan. Enter your loan and offset balance to see what it saves.</p>
+  <p class="privacy">No accounts and nothing is uploaded. Your numbers stay in this browser.</p>
+</section>
+
+<section class="card" aria-labelledby="in-h">
+  <h2 id="in-h">Your loan</h2>
+  <form id="form" class="field-grid" onsubmit="return false">
+    <div><label class="field-label" for="loan">Loan amount</label><div class="money"><span class="money-symbol" id="sym1" aria-hidden="true">$</span><input id="loan" inputmode="decimal" placeholder="500000"></div></div>
+    <div><label class="field-label" for="rate">Interest rate per year (%) <span class="hint">(0 to 20)</span></label><input id="rate" inputmode="decimal" placeholder="6"></div>
+    <div><label class="field-label" for="years">Loan term in years <span class="hint">(1 to 40)</span></label><input id="years" inputmode="numeric" placeholder="30"></div>
+    <div><label class="field-label" for="offset">Offset account balance</label><div class="money"><span class="money-symbol" id="sym2" aria-hidden="true">$</span><input id="offset" inputmode="decimal" placeholder="0"></div></div>
+    <div><label class="field-label" for="monthlyAdd">Added to the offset each month <span class="hint">(optional)</span></label><div class="money"><span class="money-symbol" id="sym3" aria-hidden="true">$</span><input id="monthlyAdd" inputmode="decimal" placeholder="0"></div></div>
+    <div><label class="field-label" for="currency">Currency</label><select id="currency"></select></div>
+  </form>
+</section>
+
+<section class="card" aria-labelledby="out-h">
+  <h2 id="out-h">What the offset does</h2>
+  <dl class="stats" id="stats"></dl>
+  <p id="summary"></p>
+  <p class="no-print"><a class="btn secondary" href="/templates/mortgage-offset-comparison-template.xlsx" download>Download the spreadsheet template</a></p>
+  <details class="year-table"><summary>Year by year</summary>
+    <div class="table-scroll"><table id="table"></table></div>
+  </details>
+  <p class="hint">Interest is worked out monthly and the repayment stays at the normal amount for the loan, so the offset shows up as a shorter loan. Lenders usually work interest out daily, so your own figures will differ slightly. Rates are held fixed for the whole term.</p>
+</section>
+
+<section class="card prose no-print" aria-labelledby="about-h">
+  <h2 id="about-h">How a mortgage offset account works</h2>
+  <p>An offset account is a savings or transaction account linked to your home loan. Each day the lender takes the balance in that account off the loan balance before working out interest. With a $500,000 loan and $50,000 in the offset, you are charged interest on $450,000.</p>
+  <p>Because the money is still yours and can be withdrawn, an offset keeps your savings accessible. And because you are not earning interest on it, you are not taxed on it, which is why a dollar offset against a home loan often beats a dollar in a savings account paying the same rate.</p>
+  <h3>Offset or paying the loan down?</h3>
+  <p>Both reduce interest by about the same amount. The difference is access. Money paid into the loan can sometimes be pulled back through a redraw facility, but redraw rules and fees vary. Money in an offset is available like any other account.</p>
+  <h3>What this calculator leaves out</h3>
+  <ul>
+    <li>Fees. Some loans with an offset account charge a yearly package fee or a slightly higher rate. Check that the saving is bigger than the extra cost.</li>
+    <li>Rate changes. A variable rate will move over the loan's life. The result here uses one fixed rate.</li>
+    <li>Tax. If the property is an investment, how an offset affects your tax depends on your situation, so ask an accountant.</li>
+    <li>Partial offsets. Some products only offset part of the balance. Enter the amount that actually counts.</li>
+  </ul>
+  <p><a class="tap" href="/how-it-works/">How every figure is worked out</a></p>
+</section>
+
+</div></main>
+<footer class="site-footer"><div class="wrap"><nav class="foot-links" aria-label="More">
+  <a href="/how-it-works/">How the figures are worked out</a>
+  <a href="/mortgage-offset-calculator/">Mortgage offset calculator</a>
+  <a href="/home-build-cost-calculator/">Home build cost calculator</a>
+  <a href="/50-30-20-budget-calculator/">50/30/20 calculator</a>
+  <a href="/70-20-10-budget-calculator/">70/20/10 calculator</a>
+  <a href="/pay-yourself-first-budget-calculator/">Save first calculator</a>
+  <a href="/six-jars-budget-calculator/">Six jars calculator</a>
+</nav>
+A Budget Calculator is a planning tool, not financial advice. Figures are estimates based on what you enter. Nothing you type leaves your device.</div></footer>
+</body>
+</html>

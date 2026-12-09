@@ -248,3 +248,7 @@ tfoot td{font-weight:700;color:var(--ink);border-top:2px solid var(--ink);border
   .wrap{max-width:none;padding:0}
   .swatch,.alloc-bar span,.bar-fill{print-color-adjust:exact;-webkit-print-color-adjust:exact}
 }
+
+/* spacing for the mortgage offset and home build pages */
+.card .field-grid + h3{margin-top:28px}
+.card .table-scroll + p{margin-top:18px}
